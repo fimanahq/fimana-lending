@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { LoanPaymentDialog } from '@/components/payments'
-import { DataTable, ErrorState, PageContainer, ProtectedLink as Link, TableShell } from '@/components/shared'
+import { DataTable, ErrorState, LoadingIndicator, PageContainer, ProtectedLink as Link, TableShell } from '@/components/shared'
 import { PaymentIcon } from '@/components/shared/table-icons'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { buildLoanDetailPath } from '@/lib/loan-navigation'
@@ -74,11 +74,13 @@ function CutoffLoansTable({
           <tr>
             <th>Borrower</th>
             <th>Loan</th>
-            <th>Total receivable</th>
+            <th className={styles.wrapHeader} title="Fully paid installments and partial installments paid over 50% count toward progress">Installment<br />progress</th>
+            <th className={styles.wrapHeader}>Total<br />receivable</th>
             <th>Collected</th>
             <th>Remaining</th>
             <th>Overdue</th>
-            <th>Cutoff status</th>
+            <th className={styles.wrapHeader}>First unpaid<br />cutoff</th>
+            <th className={styles.wrapHeader}>Cutoff<br />status</th>
             <th>Loan status</th>
             <th className={styles.detailActionColumn}><span className="ui-sr-only">Actions</span></th>
           </tr>
@@ -95,10 +97,12 @@ function CutoffLoansTable({
                   <div className="muted micro-copy">{loan.borrowerNumber}</div>
                 </td>
                 <td><Link href={buildLoanDetailPath(loan.loanId, detailPath)}>{loan.loanNumber}</Link></td>
+                <td>{loan.installmentCount ? `${loan.creditedInstallmentCount ?? 0}/${loan.installmentCount}` : '—'}</td>
                 <td>{formatMinorCurrency(loan.totalReceivableMinor, currency)}</td>
                 <td>{formatMinorCurrency(loan.totalCollectedMinor, currency)}</td>
                 <td>{formatMinorCurrency(loan.remainingMinor, currency)}</td>
                 <td>{formatMinorCurrency(loan.overdueMinor ?? 0, currency)}</td>
+                <td>{loan.firstUnpaidCutoffDate ? formatDate(loan.firstUnpaidCutoffDate) : '—'}</td>
                 <td><span className={`status-pill ${collectionStatus}`}>{getLoanCollectionStatusLabel(collectionStatus)}</span></td>
                 <td><span className={`status-pill ${loan.loanStatus}`}>{loan.loanStatus === 'completed' ? 'Completed' : 'Active'}</span></td>
                 <td className={`${styles.actions} ${styles.detailActionColumn}`}>
@@ -127,14 +131,12 @@ export function CollectionCutoffDetail({
   cutoff,
   detailPath,
   error,
-  previousCutoffs = [],
   returnPath,
 }: {
   currency: string
   cutoff: DashboardCutoffReceivable | null
   detailPath: string
   error?: string
-  previousCutoffs?: DashboardCutoffReceivable[]
   returnPath: string
 }) {
   const router = useRouter()
@@ -180,7 +182,7 @@ export function CollectionCutoffDetail({
         </div>
       </header>
 
-      {isRefreshing ? <div className="notice" role="status">Refreshing cutoff data…</div> : null}
+      {isRefreshing ? <LoadingIndicator label="Refreshing cutoff data…" /> : null}
 
       <CutoffLedger cutoff={cutoff} currency={currency} />
 
@@ -191,50 +193,6 @@ export function CollectionCutoffDetail({
         isRefreshing={isRefreshing}
         onSelectLoan={setSelectedLoan}
       />
-
-      {previousCutoffs.length > 0 ? (
-        <section className={styles.previousCutoffs} aria-labelledby="previous-cutoffs-heading">
-          <header className={styles.previousCutoffsHeading}>
-            <span className={styles.detailEyebrow}>Collection history</span>
-            <h2 id="previous-cutoffs-heading">Previous cutoffs</h2>
-            <p>The cutoff dates immediately before {formatDate(cutoff.cutoffDate)}.</p>
-          </header>
-
-          {previousCutoffs.map((previousCutoff) => (
-            <article key={previousCutoff.cutoffDate} className={styles.previousCutoff}>
-              <header className={styles.previousCutoffHeader}>
-                <div className={styles.previousCutoffHeaderCopy}>
-                  <div className={styles.detailEyebrowRow}>
-                    <span className={styles.detailEyebrow}>Previous cutoff</span>
-                    <span className={`status-pill ${previousCutoff.status}`}>{getReceivableStatusLabel(previousCutoff.status)}</span>
-                  </div>
-                  <h3>{formatDate(previousCutoff.cutoffDate)}</h3>
-                  <p>
-                    {previousCutoff.loanCount.toLocaleString('en-PH')} loan{previousCutoff.loanCount === 1 ? '' : 's'} across{' '}
-                    {previousCutoff.borrowerCount.toLocaleString('en-PH')} borrower{previousCutoff.borrowerCount === 1 ? '' : 's'}
-                  </p>
-                </div>
-
-                <div className={styles.previousCutoffBalance}>
-                  <span>Remaining to collect</span>
-                  <strong>{formatMinorCurrency(previousCutoff.remainingMinor, currency)}</strong>
-                  <p>{formatMinorCurrency(previousCutoff.totalCollectedMinor, currency)} collected</p>
-                </div>
-              </header>
-
-              <CutoffLedger cutoff={previousCutoff} currency={currency} />
-
-              <CutoffLoansTable
-                currency={currency}
-                cutoff={previousCutoff}
-                detailPath={detailPath}
-                isRefreshing={isRefreshing}
-                onSelectLoan={setSelectedLoan}
-              />
-            </article>
-          ))}
-        </section>
-      ) : null}
 
       <LoanPaymentDialog
         open={Boolean(selectedLoan)}

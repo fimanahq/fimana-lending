@@ -1,13 +1,12 @@
 'use client'
 
 import { usePathname, useRouter } from 'next/navigation'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useTransition } from 'react'
 import {
   Button,
   DataTable,
   EmptyState,
   ErrorState,
-  PageContainer,
   Pagination,
   ProtectedLink as Link,
   TableShell,
@@ -15,8 +14,17 @@ import {
 } from '@/components/shared'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { buildLoanDetailPath } from '@/lib/loan-navigation'
-import type { CollectionsDefaultedLoan, CollectionsPagination, CollectionsSummary } from '@/lib/types/lending'
+import type {
+  CollectionsDefaultedLoan,
+  CollectionsPagination,
+  CollectionsSummary,
+  CollectionsSectionPage,
+  CurrentCollectionCutoffResponse,
+} from '@/lib/types/lending'
 import { type CollectionSection } from './collections-data'
+import { CurrentCollectionCutoffDetail } from './current-collection-cutoff-detail'
+import { CollectionsSummaryCards } from './collections-summary-cards'
+import { useCollectionsSectionCounts } from './collections-overview-context'
 import { CutoffReceivablesTable } from './cutoff-receivables-table'
 import styles from './collections.module.css'
 
@@ -24,18 +32,9 @@ function formatMinorCurrency(valueMinor: number, currency: string) {
   return formatCurrency(valueMinor / 100, currency)
 }
 
-function SummaryCard({ label, value, meta }: { label: string; value: string; meta: string }) {
-  return (
-    <article className={styles.summaryCard}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <p>{meta}</p>
-    </article>
-  )
-}
-
 function DefaultedLoansTable({
   currency,
+  loading = false,
   loans,
   onPageChange,
   page,
@@ -43,6 +42,7 @@ function DefaultedLoansTable({
   returnPath,
 }: {
   currency: string
+  loading?: boolean
   loans: CollectionsDefaultedLoan[]
   onPageChange: (page: number) => void
   page: number
@@ -55,7 +55,7 @@ function DefaultedLoansTable({
 
   return (
     <div className={styles.paginatedTable}>
-      <TableShell label="Defaulted loan exceptions">
+      <TableShell label="Defaulted loan exceptions" aria-busy={loading}>
         <DataTable>
           <thead>
             <tr>
@@ -86,6 +86,7 @@ function DefaultedLoansTable({
         totalPages={pagination.totalPages}
         totalItems={pagination.total}
         itemLabel="defaulted loans"
+        loading={loading}
         onPageChange={onPageChange}
       />
     </div>
@@ -93,20 +94,39 @@ function DefaultedLoansTable({
 }
 
 export function CollectionsWorkspace({
+  currentCollection,
+  currentCollectionError,
   data,
   error,
+  initialCursor,
+  initialDirection,
   initialPage = 1,
   initialSection,
+  showSummaryCards = true,
 }: {
-  data: CollectionsSummary | null
+  currentCollection?: CurrentCollectionCutoffResponse | null
+  currentCollectionError?: string
+  data: CollectionsSectionPage | CollectionsSummary | null
   error?: string
+  initialCursor?: string
+  initialDirection?: 'older' | 'newer'
   initialPage?: number
   initialSection: CollectionSection
+  showSummaryCards?: boolean
 }) {
   const pathname = usePathname()
+  const overviewSectionCounts = useCollectionsSectionCounts()
+  const sectionCounts = overviewSectionCounts ?? (data && 'sectionCounts' in data ? data.sectionCounts : null)
   const router = useRouter()
-  const activeSection = data?.section ?? initialSection
-  const page = data?.pagination.page ?? initialPage
+  const [isPagePending, startPageTransition] = useTransition()
+  const [isSectionPending, startSectionTransition] = useTransition()
+  const activeSection = initialSection === 'current-cutoff' ? initialSection : data?.section ?? initialSection
+  const page = activeSection === 'current-cutoff'
+    ? currentCollection?.pagination.page ?? initialPage
+    : data?.pagination.page ?? initialPage
+  const numberedPagination = data && 'totalPages' in data.pagination
+    ? data.pagination
+    : { page: 1, limit: 20, total: 0, totalPages: 1 }
 
   const buildCollectionsPath = useCallback((section: CollectionSection, nextPage: number) => {
     const searchParams = new URLSearchParams({ section })
@@ -114,117 +134,150 @@ export function CollectionsWorkspace({
     return `${pathname}?${searchParams.toString()}`
   }, [pathname])
 
-  useEffect(() => {
-    if (!data || data.pagination.page === initialPage) return
-
-    router.replace(buildCollectionsPath(data.section, data.pagination.page), { scroll: false })
-  }, [buildCollectionsPath, data, initialPage, router])
-
-  if (!data) {
-    return (
-      <PageContainer>
-        <ErrorState
-          title="Unable to load collections"
-          description={error || 'Collections data is unavailable.'}
-          action={<Button variant="secondary" onClick={() => router.refresh()}>Retry</Button>}
-        />
-      </PageContainer>
-    )
+  const buildClosedPath = (direction: 'older' | 'newer', cursor: string, nextPage: number) => {
+    const searchParams = new URLSearchParams({ section: 'closed', cursor, direction, page: String(nextPage) })
+    return `${pathname}?${searchParams.toString()}`
   }
+
+  useEffect(() => {
+    if ((activeSection !== 'current-cutoff' && !data) || page === initialPage) return
+
+    router.replace(buildCollectionsPath(activeSection, page), { scroll: false })
+  }, [activeSection, buildCollectionsPath, data, initialPage, page, router])
+
+  const sectionError = (
+    <ErrorState
+      title="Unable to load collections"
+      description={error || 'Collections data is unavailable.'}
+      action={<Button variant="secondary" onClick={() => router.refresh()}>Retry</Button>}
+    />
+  )
 
   const handleSectionChange = (value: string) => {
     const nextSection = value as CollectionSection
-    router.replace(buildCollectionsPath(nextSection, 1), { scroll: false })
+    startSectionTransition(() => {
+      router.replace(buildCollectionsPath(nextSection, 1), { scroll: false })
+    })
   }
 
   const handlePageChange = (nextPage: number) => {
-    router.replace(buildCollectionsPath(activeSection, nextPage), { scroll: false })
+    startPageTransition(() => {
+      router.replace(buildCollectionsPath(activeSection, nextPage), { scroll: false })
+    })
+  }
+
+  const handleCursorPageChange = (direction: 'older' | 'newer', cursor: string) => {
+    startPageTransition(() => {
+      router.replace(buildClosedPath(direction, cursor, direction === 'older' ? page + 1 : Math.max(1, page - 1)), { scroll: false })
+    })
   }
 
   const openCutoff = (cutoffDate: string) => {
     const searchParams = new URLSearchParams({ section: activeSection })
     if (page > 1) searchParams.set('page', String(page))
+    if (activeSection === 'closed' && initialCursor) {
+      searchParams.set('cursor', initialCursor)
+      if (initialDirection === 'newer') searchParams.set('direction', 'newer')
+    }
     router.push(`/collections/${encodeURIComponent(cutoffDate)}?${searchParams.toString()}`)
   }
 
   const tabs = [
     {
+      value: 'current-cutoff',
+      label: 'Current Cutoff',
+      content: currentCollection ? (
+        <CurrentCollectionCutoffDetail
+          data={currentCollection}
+          loading={isPagePending}
+          onPageChange={handlePageChange}
+          returnPath={buildCollectionsPath('current-cutoff', page)}
+        />
+      ) : (
+        <ErrorState
+          title="Unable to load current cutoff"
+          description={currentCollectionError || 'Current cutoff data is unavailable.'}
+          action={<Button variant="secondary" onClick={() => router.refresh()}>Retry</Button>}
+        />
+      ),
+    },
+    {
       value: 'current-upcoming',
-      label: `Current & Upcoming (${data.sectionCounts['current-upcoming']})`,
-      content: (
+      label: sectionCounts ? `Current & Upcoming (${sectionCounts['current-upcoming']})` : 'Current & Upcoming',
+      content: data ? (
         <CutoffReceivablesTable
           currency={data.currency}
           emptyTitle="No current or upcoming cutoffs"
           emptyDescription="There are no open non-overdue cutoff balances."
           page={page}
-          pagination={data.pagination}
+          pagination={numberedPagination}
+          loading={isPagePending}
           onPageChange={handlePageChange}
           receivables={data.receivableByCutoff}
           title="Current & Upcoming"
           onSelectCutoff={openCutoff}
         />
-      ),
+      ) : sectionError,
     },
     {
       value: 'overdue',
-      label: `Overdue (${data.sectionCounts.overdue})`,
-      content: (
+      label: sectionCounts ? `Overdue (${sectionCounts.overdue})` : 'Overdue',
+      content: data ? (
         <CutoffReceivablesTable
           currency={data.currency}
           emptyTitle="No overdue cutoffs"
           emptyDescription="There are no past-due cutoff balances to collect."
           page={page}
-          pagination={data.pagination}
+          pagination={numberedPagination}
+          loading={isPagePending}
           onPageChange={handlePageChange}
           receivables={data.receivableByCutoff}
           title="Overdue"
           onSelectCutoff={openCutoff}
         />
-      ),
+      ) : sectionError,
     },
     {
       value: 'closed',
-      label: `Closed (${data.sectionCounts.closed})`,
-      content: (
+      label: sectionCounts ? `Closed (${sectionCounts.closed})` : 'Closed',
+      content: data ? (
         <CutoffReceivablesTable
           currency={data.currency}
+          cursorPagination={'cursorPagination' in data ? data.cursorPagination : undefined}
           emptyTitle="No closed cutoffs"
           emptyDescription="Fully collected cutoff groups will appear here."
           page={page}
           pagination={data.pagination}
+          loading={isPagePending}
+          onCursorPageChange={handleCursorPageChange}
           onPageChange={handlePageChange}
           receivables={data.receivableByCutoff}
           title="Closed cutoffs"
           onSelectCutoff={openCutoff}
         />
-      ),
+      ) : sectionError,
     },
     {
       value: 'defaulted',
-      label: `Defaulted (${data.sectionCounts.defaulted})`,
-      content: (
+      label: sectionCounts ? `Defaulted (${sectionCounts.defaulted})` : 'Defaulted',
+      content: data ? (
         <DefaultedLoansTable
           currency={data.currency}
           loans={data.exceptions}
           page={page}
-          pagination={data.pagination}
+          pagination={numberedPagination}
+          loading={isPagePending}
           onPageChange={handlePageChange}
           returnPath={buildCollectionsPath('defaulted', page)}
         />
-      ),
+      ) : sectionError,
     },
   ]
 
   return (
-    <PageContainer className={styles.page}>
-      <section className={styles.summaryGrid} aria-label="Collections summary">
-        <SummaryCard label="Next cutoff receivable" value={formatMinorCurrency(data.summary.dueNowMinor, data.currency)} meta={data.currentCutoffDate ? formatDate(data.currentCutoffDate) : 'No current cutoff'} />
-        <SummaryCard label="Upcoming" value={formatMinorCurrency(data.summary.upcomingMinor, data.currency)} meta="Later open cutoff schedules" />
-        <SummaryCard label="Overdue" value={formatMinorCurrency(data.summary.overdueMinor, data.currency)} meta="Past-due outstanding schedules" />
-        <SummaryCard label="Remaining to collect" value={formatMinorCurrency(data.summary.remainingToCollectMinor, data.currency)} meta="Across all actionable cutoffs" />
-      </section>
-
-      <Tabs label="Collection sections" items={tabs} value={activeSection} onValueChange={handleSectionChange} />
-    </PageContainer>
+    <>
+      {showSummaryCards && data && 'summary' in data ? <CollectionsSummaryCards data={data} /> : null}
+      <Tabs label="Collection sections" items={tabs} loading={isSectionPending} value={activeSection} onValueChange={handleSectionChange} />
+    </>
   )
 }

@@ -26,6 +26,10 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   lines?: number
 }
 
+export interface LoadingIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
+  label: string
+}
+
 export interface ErrorBannerProps extends HTMLAttributes<HTMLDivElement> {
   action?: ReactNode
   message: string
@@ -216,6 +220,15 @@ export function Skeleton({ className, lines = 1, ...props }: SkeletonProps) {
         <span key={index} className="ui-skeleton__line" />
       ))}
     </div>
+  )
+}
+
+export function LoadingIndicator({ className, label, ...props }: LoadingIndicatorProps) {
+  return (
+    <span className={classNames('ui-loading-indicator', className)} role="status" aria-live="polite" {...props}>
+      <span className="state-card__spinner" aria-hidden="true" />
+      <span className="ui-sr-only">{label}</span>
+    </span>
   )
 }
 

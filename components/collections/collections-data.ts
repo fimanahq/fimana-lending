@@ -1,10 +1,11 @@
 import type { CollectionsSection, DashboardCutoffReceivable } from '@/lib/types/lending'
 
-export type CollectionSection = CollectionsSection
+export type CollectionSection = CollectionsSection | 'current-cutoff'
 export type LoanCollectionStatus = 'unpaid' | 'partial' | 'paid'
 type CutoffLoan = DashboardCutoffReceivable['loans'][number]
 
 export const collectionSections: CollectionSection[] = [
+  'current-cutoff',
   'current-upcoming',
   'overdue',
   'closed',
@@ -17,7 +18,7 @@ export function isCollectionSection(value: string | null): value is CollectionSe
 
 export function parseCollectionSection(value: string | null): CollectionSection {
   if (value === 'closed-exceptions') return 'closed'
-  return isCollectionSection(value) ? value : 'current-upcoming'
+  return isCollectionSection(value) ? value : 'current-cutoff'
 }
 
 export function getReceivableStatusLabel(status: DashboardCutoffReceivable['status']) {

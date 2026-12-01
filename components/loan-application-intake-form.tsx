@@ -8,7 +8,7 @@ import { getInstallmentTermGuidance } from '@/lib/installment-term-guidance'
 import { getBorrowerRequestSemiMonthlyFirstPaymentDate } from '@/lib/loan-schedule'
 import type { LoanApplication } from '@/lib/types/lending'
 import { createPublicLoanApplication, sendPublicApplicationEmailVerification } from '@/services'
-import { Button, Dialog } from '@/components/shared'
+import { Button, Dialog, LoadingIndicator } from '@/components/shared'
 
 const PHONE_PREFIX = '+63 '
 const REQUIRED_ERROR_SUFFIX = 'is required'
@@ -726,14 +726,14 @@ export function LoanApplicationIntakeForm({
                 disabled={submitting || sendingVerificationCode}
                 onClick={handleResendVerificationCode}
               >
-                {sendingVerificationCode ? 'Sending...' : 'Send new code'}
+                {sendingVerificationCode ? <LoadingIndicator label="Sending…" /> : 'Send new code'}
               </Button>
               <Button
                 type="submit"
                 form={`${idPrefix}EmailVerificationForm`}
                 disabled={submitting || emailVerificationCode.trim().length !== 6}
               >
-                {submitting ? 'Submitting...' : 'Verify and submit'}
+                {submitting ? <LoadingIndicator label="Submitting…" /> : 'Verify and submit'}
               </Button>
             </>
           )}
