@@ -9,7 +9,7 @@ export default async function CollectionCutoffPage({
   searchParams,
 }: {
   params: Promise<{ cutoffDate: string }>
-  searchParams: Promise<{ currency?: string; page?: string; section?: string }>
+  searchParams: Promise<{ currency?: string; page?: string; section?: string; cursor?: string; direction?: string }>
 }) {
   const [{ cutoffDate }, query] = await Promise.all([params, searchParams])
   const section = parseCollectionSection(query.section ?? null)
@@ -17,6 +17,10 @@ export default async function CollectionCutoffPage({
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 1 ? requestedPage : 1
   const returnQuery = new URLSearchParams({ section })
   if (page > 1) returnQuery.set('page', String(page))
+  if (section === 'closed' && query.cursor) {
+    returnQuery.set('cursor', query.cursor)
+    if (query.direction === 'newer') returnQuery.set('direction', 'newer')
+  }
   const returnPath = `/collections?${returnQuery.toString()}`
   const detailQuery = new URLSearchParams(returnQuery)
   const detailPath = `/collections/${encodeURIComponent(cutoffDate)}?${detailQuery.toString()}`
@@ -31,7 +35,6 @@ export default async function CollectionCutoffPage({
         currency={data.currency}
         cutoff={data.cutoff}
         detailPath={detailPath}
-        previousCutoffs={data.previousCutoffs}
         returnPath={returnPath}
       />
     )
@@ -42,7 +45,6 @@ export default async function CollectionCutoffPage({
         cutoff={null}
         detailPath={detailPath}
         error={error instanceof Error ? error.message : 'Cutoff detail is unavailable.'}
-        previousCutoffs={[]}
         returnPath={returnPath}
       />
     )

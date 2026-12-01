@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { LoadingIndicator } from './display'
 import { classNames } from '@/utils/class-names'
 import styles from './tabs.module.css'
 
@@ -16,6 +17,7 @@ export interface TabsProps {
   label: string
   className?: string
   defaultValue?: string
+  loading?: boolean
   onValueChange?: (value: string) => void
   value?: string
 }
@@ -25,6 +27,7 @@ export function Tabs({
   defaultValue,
   items,
   label,
+  loading = false,
   onValueChange,
   value,
 }: TabsProps) {
@@ -55,7 +58,7 @@ export function Tabs({
               role="tab"
               aria-controls={panelId}
               aria-selected={isSelected}
-              disabled={item.disabled}
+              disabled={item.disabled || loading}
               onClick={() => handleSelect(item.value)}
             >
               {item.label}
@@ -64,12 +67,15 @@ export function Tabs({
         })}
       </div>
 
+      {loading ? <div className={styles.loading}><LoadingIndicator label="Loading tab…" /></div> : null}
+
       {selectedItem ? (
         <div
           id={`tab-panel-${selectedItem.value}`}
           className={styles.panel}
           role="tabpanel"
           aria-labelledby={`tab-${selectedItem.value}`}
+          aria-busy={loading}
         >
           {selectedItem.content}
         </div>
