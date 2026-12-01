@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { useAuth } from '@/components/providers/auth-provider'
 import { DashboardKpiCards } from '@/components/dashboard/dashboard-kpi-cards'
 import { DashboardLoadingSpinner } from '@/components/dashboard/dashboard-loading-spinner'
+import { LoadingIndicator } from '@/components/shared'
 import { getCachedDashboardKpis, subscribeDashboardKpis } from '@/lib/dashboard-kpi-cache'
 import { classNames } from '@/utils/class-names'
 import dashboardStyles from '@/components/dashboard/dashboard.module.css'
@@ -40,6 +41,7 @@ export default function DashboardLoading() {
 
   return (
     <div className={classNames('stack', dashboardClass('dashboard-overview', 'dashboard-overview--loading'))} aria-busy="true" aria-live="polite">
+      <LoadingIndicator label="Loading dashboard…" />
       <section className={dashboardClass('dashboard-overview__executive')}>
         <section className={dashboardClass('dashboard-overview__kpiGrid')}>
           {Array.from({ length: 7 }).map((_, index) => (

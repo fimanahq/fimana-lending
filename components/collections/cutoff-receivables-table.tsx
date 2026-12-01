@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { DataTable, EmptyState, Pagination, TableShell } from '@/components/shared'
+import { Button, DataTable, EmptyState, LoadingIndicator, Pagination, TableShell } from '@/components/shared'
 import { ViewIcon } from '@/components/shared/table-icons'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { CollectionsPagination, DashboardCutoffReceivable } from '@/lib/types/lending'
@@ -13,27 +13,56 @@ function formatMinorCurrency(valueMinor: number, currency: string) {
 
 export function CutoffReceivablesTable({
   currency,
+  cursorPagination,
   emptyDescription,
   emptyTitle,
+  loading = false,
   onSelectCutoff,
   onPageChange,
+  onCursorPageChange,
   page,
   pagination,
   receivables,
   title,
 }: {
   currency: string
+  cursorPagination?: {
+    hasOlder: boolean
+    hasNewer: boolean
+    olderCursor: string | null
+    newerCursor: string | null
+  }
   emptyDescription: string
   emptyTitle: string
+  loading?: boolean
   onSelectCutoff?: (cutoffDate: string) => void
   onPageChange: (page: number) => void
+  onCursorPageChange?: (direction: 'older' | 'newer', cursor: string) => void
   page: number
-  pagination: CollectionsPagination
+  pagination: CollectionsPagination | Pick<CollectionsPagination, 'page' | 'limit'>
   receivables: DashboardCutoffReceivable[]
   title: string
 }) {
+  const pageControls = cursorPagination ? (
+    <nav className={styles.cursorPagination} aria-label={`${title} pages`}>
+      <Button variant="secondary" size="sm" disabled={loading || !cursorPagination.hasNewer || !cursorPagination.newerCursor} onClick={() => cursorPagination.newerCursor && onCursorPageChange?.('newer', cursorPagination.newerCursor)}>Previous</Button>
+      <span>Page {page}</span>
+      <Button variant="secondary" size="sm" disabled={loading || !cursorPagination.hasOlder || !cursorPagination.olderCursor} onClick={() => cursorPagination.olderCursor && onCursorPageChange?.('older', cursorPagination.olderCursor)}>Next</Button>
+      {loading ? <LoadingIndicator label="Loading cutoffs…" /> : null}
+    </nav>
+  ) : (
+    <Pagination
+      page={page}
+      totalPages={'totalPages' in pagination ? pagination.totalPages : 1}
+      totalItems={'total' in pagination ? pagination.total : undefined}
+      itemLabel="cutoffs"
+      loading={loading}
+      onPageChange={onPageChange}
+    />
+  )
+
   if (receivables.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />
+    return <><EmptyState title={emptyTitle} description={emptyDescription} />{cursorPagination?.hasNewer ? pageControls : null}</>
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, cutoffDate: string) => {
@@ -45,7 +74,7 @@ export function CutoffReceivablesTable({
 
   return (
     <div className={styles.paginatedTable}>
-      <TableShell label={title}>
+      <TableShell label={title} aria-busy={loading}>
         <DataTable>
           <thead>
             <tr>
@@ -101,13 +130,7 @@ export function CutoffReceivablesTable({
           </tbody>
         </DataTable>
       </TableShell>
-      <Pagination
-        page={page}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.total}
-        itemLabel="cutoffs"
-        onPageChange={onPageChange}
-      />
+      {pageControls}
     </div>
   )
 }

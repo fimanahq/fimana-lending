@@ -432,6 +432,9 @@ export interface DashboardCutoffReceivableLoan {
   totalCollectedMinor: number
   remainingMinor: number
   overdueMinor?: number
+  firstUnpaidCutoffDate?: string | null
+  creditedInstallmentCount?: number
+  installmentCount?: number
 }
 
 export interface DashboardCutoffReceivable {
@@ -491,10 +494,58 @@ export interface CollectionsSummary {
   exceptions: CollectionsDefaultedLoan[]
 }
 
+export interface CollectionsOverview {
+  currency: string
+  currentCutoffDate: string | null
+  summary: CollectionsSummaryTotals
+  sectionCounts: Record<CollectionsSection, number>
+}
+
+export interface CollectionsSectionPage {
+  currency: string
+  section: CollectionsSection
+  pagination: CollectionsPagination | Pick<CollectionsPagination, 'page' | 'limit'>
+  cursorPagination?: {
+    hasOlder: boolean
+    hasNewer: boolean
+    olderCursor: string | null
+    newerCursor: string | null
+  }
+  receivableByCutoff: DashboardCutoffReceivable[]
+  exceptions: CollectionsDefaultedLoan[]
+}
+
 export interface CollectionCutoffDetailResponse {
   currency: string
   cutoff: DashboardCutoffReceivable
-  previousCutoffs: DashboardCutoffReceivable[]
+}
+
+export interface CurrentCollectionLoan {
+  loanId: string
+  loanNumber: string
+  borrowerId: string
+  borrowerDisplayName: string
+  borrowerNumber: string
+  loanStatus: Extract<LoanStatus, 'active' | 'completed'>
+  creditedInstallmentCount: number
+  installmentCount: number
+  firstUnpaidCutoffDate: string | null
+  currentDueMinor: number
+  carriedOverdueMinor: number
+  totalToCollectMinor: number
+}
+
+export interface CurrentCollectionCutoffResponse {
+  currency: string
+  asOfDate: string
+  currentCutoffDate: string | null
+  currentDueMinor: number
+  carriedOverdueMinor: number
+  totalToCollectMinor: number
+  borrowerCount: number
+  loanCount: number
+  pagination: CollectionsPagination
+  loans: CurrentCollectionLoan[]
 }
 
 export interface DashboardInterestByCutoff {

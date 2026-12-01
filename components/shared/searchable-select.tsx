@@ -3,6 +3,7 @@
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
 import { useEffect, useMemo, useState } from 'react'
 import { classNames } from '@/utils/class-names'
+import { LoadingIndicator } from './display'
 import formStyles from './forms.module.css'
 import styles from './searchable-select.module.css'
 
@@ -127,7 +128,7 @@ export function SearchableSelect({
           </ComboboxButton>
           <ComboboxOptions className={classNames(styles.options, optionsPlacement === 'top' && styles.optionsTop)}>
             {loading ? (
-              <li className={styles.empty}>Loading options...</li>
+              <li className={styles.empty}><LoadingIndicator label="Loading options…" /></li>
             ) : null}
             {!loading && filteredOptions.length === 0 ? (
               <li className={styles.empty}>{emptyMessage}</li>

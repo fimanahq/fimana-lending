@@ -46,3 +46,9 @@
 .panel {
   min-width: 0;
 }
+
+.loading {
+  display: flex;
+  justify-content: center;
+  min-height: 1.25rem;
+}

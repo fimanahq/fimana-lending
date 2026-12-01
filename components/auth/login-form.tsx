@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useAuth } from '@/components/providers/auth-provider'
-import { Dialog } from '@/components/shared'
+import { Dialog, LoadingIndicator } from '@/components/shared'
 import { Button, Input } from '@/components/shared/forms'
 import { getPostAuthDestination, hasBorrowerPortalAccess } from '@/lib/access'
 import { ApiRequestError } from '@/lib/client-api'
@@ -264,7 +264,7 @@ export function LoginForm({ lenderSlug, lenderName }: LoginFormProps = {}) {
         ) : null}
 
         <Button className={styles.submit} type="submit" disabled={submitting} fullWidth>
-          <span>{submitting ? 'Signing in...' : 'Sign in to FiMana'}</span>
+          {submitting ? <LoadingIndicator label="Signing in…" /> : <span>Sign in to FiMana</span>}
           <span className={styles.submitArrow} aria-hidden="true">-&gt;</span>
         </Button>
 
