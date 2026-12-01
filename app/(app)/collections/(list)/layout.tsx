@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { CollectionsSummaryCards } from '@/components/collections/collections-summary-cards'
 import { CollectionsOverviewCounts, CollectionsOverviewProvider } from '@/components/collections/collections-overview-context'
-import { ErrorState, LoadingIndicator, PageContainer } from '@/components/shared'
+import { ErrorState, LoadingState, PageContainer } from '@/components/shared'
 import styles from '@/components/collections/collections.module.css'
 import { authorizedBackendRequestWithCurrentAccess } from '@/lib/server/backend'
 import type { CollectionsOverview } from '@/lib/types/lending'
@@ -21,7 +21,7 @@ export default function CollectionsListLayout({ children }: { children: React.Re
   return (
     <PageContainer className={styles.page}>
       <CollectionsOverviewProvider>
-        <Suspense fallback={<LoadingIndicator label="Loading collection totals…" />}>
+        <Suspense fallback={<LoadingState title="Loading collection totals" description="Fetching the collection overview." />}>
           <SummaryCards />
         </Suspense>
         {children}
