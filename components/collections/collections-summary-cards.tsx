@@ -1,5 +1,7 @@
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { CollectionsOverview } from '@/lib/types/lending'
+import { Skeleton } from '@/components/shared'
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import styles from './collections.module.css'
 
 function formatMinorCurrency(valueMinor: number, currency: string) {
@@ -24,5 +26,20 @@ export function CollectionsSummaryCards({ data }: { data: CollectionsOverview })
       <SummaryCard label="Overdue" value={formatMinorCurrency(data.summary.overdueMinor, data.currency)} meta="Past-due outstanding schedules" />
       <SummaryCard label="Remaining to collect" value={formatMinorCurrency(data.summary.remainingToCollectMinor, data.currency)} meta="Across all actionable cutoffs" />
     </section>
+  )
+}
+
+export function CollectionsSummaryCardsSkeleton() {
+  return (
+    <>
+      <LoadingAnnouncement message="Loading collections summary" />
+      <section className={styles.summaryGrid} aria-busy="true" aria-label="Loading collections summary">
+        {Array.from({ length: 4 }, (_, index) => (
+          <article className={styles.summaryCard} key={index}>
+            <Skeleton lines={3} />
+          </article>
+        ))}
+      </section>
+    </>
   )
 }

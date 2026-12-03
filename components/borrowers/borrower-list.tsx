@@ -118,7 +118,7 @@ export function BorrowerList() {
       />
 
       {loading ? (
-        <LoadingState title="Loading borrowers" description="Fetching borrower records from the service." />
+        <LoadingState title="Loading borrowers" description="Fetching borrower records from the service." skeletonOnly />
       ) : null}
 
       {!loading && error ? (

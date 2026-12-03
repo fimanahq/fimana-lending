@@ -11,7 +11,7 @@ import type {
   LoanStatus,
 } from '@/lib/types/lending'
 import dashboardStyles from './dashboard.module.css'
-import { DashboardLoadingSpinner } from './dashboard-loading-spinner'
+import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { getDashboardClass } from './dashboard-styles'
 
 const dashboardClass = (...values: Array<string | false | null | undefined>) => getDashboardClass(dashboardStyles, ...values)
@@ -297,7 +297,7 @@ export function DashboardMonthlyProfitDetailDialog({
         ) : null}
 
         {loading ? (
-          <div className={dashboardClass('dashboard-overview__loadingPlaceholder')}><DashboardLoadingSpinner label="Loading monthly profit details" /></div>
+          <div className={dashboardClass('dashboard-overview__loadingPlaceholder')}><DashboardLoadingPlaceholder label="Loading monthly profit details" /></div>
         ) : null}
         {error ? <div className="notice" role="alert">{error}</div> : null}
 

@@ -366,28 +366,17 @@ a:where(
   justify-content: flex-start;
 }
 
-.state-card__spinner {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: 0 0 auto;
-  border: 2px solid rgba(146, 75, 16, 0.18);
-  border-top-color: var(--accent-strong);
-  border-radius: 999px;
-  animation: spin 900ms linear infinite;
+.state-card__skeleton {
+  width: min(100%, 26rem);
 }
 
 .ui-loading-indicator {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  width: fit-content;
+  width: 3.5rem;
+  min-height: 1rem;
   color: inherit;
   font-size: 0.9rem;
-}
-
-.ui-loading-indicator .state-card__spinner {
-  border-color: currentColor;
-  border-top-color: transparent;
 }
 
 .ui-badge {
@@ -554,15 +543,15 @@ a:where(
   pointer-events: none;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes shimmer {
   to {
     background-position: -220% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton__line {
+    animation: none;
   }
 }
 

@@ -226,7 +226,7 @@ export function LoansList({ listState }: LoansListProps) {
       ) : null}
 
       {loading ? (
-        <LoadingState title="Loading loans" description="Fetching the official loan records." />
+        <LoadingState title="Loading loans" description="Fetching the official loan records." skeletonOnly />
       ) : null}
 
       {!loading && !error && loans.length === 0 ? (

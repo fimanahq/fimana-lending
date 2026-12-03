@@ -4,9 +4,10 @@ import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { useAuth } from '@/components/providers/auth-provider'
 import { getCachedDashboardKpis, saveDashboardKpis, subscribeDashboardKpis } from '@/lib/dashboard-kpi-cache'
 import type { DashboardKpis } from '@/lib/types/lending'
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { DashboardKpiCards } from './dashboard-kpi-cards'
 import { DashboardKpiSkeleton } from './dashboard-kpi-skeleton'
-import { DashboardLoadingSpinner } from './dashboard-loading-spinner'
+import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import dashboardStyles from './dashboard.module.css'
 import { getDashboardClass } from './dashboard-styles'
 
@@ -26,10 +27,15 @@ export function DashboardKpiFallback() {
   const { cached } = useCachedKpis()
   return cached ? (
     <>
-      <DashboardKpiCards summary={cached} pendingReviewCount={<DashboardLoadingSpinner label="Loading pending reviews" />} />
-      <p className={dashboardClass('dashboard-overview__refreshStatus')}><DashboardLoadingSpinner label="Refreshing dashboard figures" /></p>
+      <DashboardKpiCards summary={cached} pendingReviewCount={<DashboardLoadingPlaceholder label="Loading pending reviews" />} />
+      <p className={dashboardClass('dashboard-overview__refreshStatus')}><DashboardLoadingPlaceholder label="Refreshing dashboard figures" /></p>
     </>
-  ) : <DashboardKpiSkeleton />
+  ) : (
+    <>
+      <LoadingAnnouncement message="Loading dashboard" />
+      <DashboardKpiSkeleton />
+    </>
+  )
 }
 
 export function DashboardKpiPanel({

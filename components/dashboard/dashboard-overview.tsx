@@ -8,7 +8,7 @@ import { classNames } from '@/utils/class-names'
 import { DashboardPortfolioChartLoader } from './dashboard-portfolio-chart-loader'
 import { DashboardMonthlyReceivables } from './dashboard-monthly-receivables'
 import { DashboardProfitGrowth } from './dashboard-profit-growth'
-import { DashboardLoadingSpinner } from './dashboard-loading-spinner'
+import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { StatInfoDisclosure } from './dashboard-stat-info'
 import dashboardStyles from './dashboard.module.css'
 import { getDashboardClass } from './dashboard-styles'
@@ -851,7 +851,7 @@ export function DashboardRecentApplicationsPanel({ applicationOverview }: { appl
           <div className={dashboardClass('dashboard-overview__tableCard')}>
             <Suspense fallback={
               <div className={dashboardClass('dashboard-overview__emptyState', 'dashboard-overview__deferredBlock', 'dashboard-overview__loadingPlaceholder')}>
-                <DashboardLoadingSpinner label="Loading recent applications" />
+                <DashboardLoadingPlaceholder label="Loading recent applications" />
               </div>
             }>
               <DashboardRecentApplications applicationOverview={applicationOverview} />
