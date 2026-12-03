@@ -709,7 +709,7 @@ export function TreasuryWorkspace() {
   if (loading) {
     return (
       <PageContainer className="stack">
-        <LoadingState title="Loading Treasury" description="Fetching the lending fund account." />
+        <LoadingState title="Loading Treasury" description="Fetching the lending fund account." skeletonOnly />
       </PageContainer>
     )
   }

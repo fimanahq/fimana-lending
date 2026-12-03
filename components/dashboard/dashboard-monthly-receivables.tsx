@@ -14,7 +14,7 @@ import {
   DASHBOARD_MONTHLY_RECEIVABLES_TITLE,
 } from './dashboard-copy'
 import dashboardStyles from './dashboard.module.css'
-import { DashboardLoadingSpinner } from './dashboard-loading-spinner'
+import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { getDashboardClass } from './dashboard-styles'
 
 const dashboardClass = (...values: Array<string | false | null | undefined>) => getDashboardClass(dashboardStyles, ...values)
@@ -121,7 +121,7 @@ export function DashboardMonthlyReceivables({
       {isLoading ? (
         <section className={dashboardClass('dashboard-overview__interestCard')} aria-busy="true">
           <div className={dashboardClass('dashboard-overview__emptyState', 'dashboard-overview__emptyState--compact', 'dashboard-overview__loadingPlaceholder')}>
-            <DashboardLoadingSpinner label={`Loading ${selectedYear} receivables`} />
+            <DashboardLoadingPlaceholder label={`Loading ${selectedYear} receivables`} />
           </div>
         </section>
       ) : error ? (

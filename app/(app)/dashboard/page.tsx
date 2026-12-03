@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { DashboardOverview, buildDashboardOverviewData } from '@/modules/dashboard'
 import { DashboardKpiFallback, DashboardKpiPanel } from '@/components/dashboard/dashboard-kpi-panel'
-import { DashboardLoadingSpinner } from '@/components/dashboard/dashboard-loading-spinner'
+import { DashboardLoadingPlaceholder } from '@/components/dashboard/dashboard-loading-placeholder'
 import {
   DashboardPendingReviewCount,
   DashboardRecentApplicationsPanel,
@@ -75,7 +75,7 @@ async function DashboardCards({
       kpis={kpis}
       cacheUserId={response?.viewerUserId ?? null}
       pendingReviewCount={
-        <Suspense fallback={<DashboardLoadingSpinner label="Loading pending reviews" />}>
+        <Suspense fallback={<DashboardLoadingPlaceholder label="Loading pending reviews" />}>
           <DashboardPendingReviewCount applicationOverview={applicationOverview} />
         </Suspense>
       }
@@ -99,7 +99,7 @@ export default function DashboardPage() {
       <Suspense fallback={<DashboardKpiFallback />}>
         <DashboardCards kpiPromise={kpiPromise} summaryPromise={summaryPromise} applicationOverview={applicationOverview} />
       </Suspense>
-      <Suspense fallback={<div className={classNames(dashboardStyles['dashboard-overview__deferredBlock'], dashboardStyles['dashboard-overview__loadingPlaceholder'])}><DashboardLoadingSpinner label="Loading lending details" /></div>}>
+      <Suspense fallback={<div className={classNames(dashboardStyles['dashboard-overview__deferredBlock'], dashboardStyles['dashboard-overview__loadingPlaceholder'])}><DashboardLoadingPlaceholder label="Loading lending details" /></div>}>
         <DashboardDetails summaryPromise={summaryPromise} />
       </Suspense>
       <DashboardRecentApplicationsPanel applicationOverview={applicationOverview} />
