@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { AppLogo } from '@/components/shared/app-logo'
+import { LoadingAnnouncementProvider } from '@/components/shared/loading-announcement'
 import { useAuth } from '@/components/providers/auth-provider'
 import { switchAccountMode } from '@/services/auth'
 import { invalidateDashboardKpis } from '@/lib/dashboard-kpi-cache'
@@ -433,7 +434,9 @@ export function DashboardShell({
         </header>
 
         <main className={dashboardClass('dashboard-shell__main')}>
-          <div className={dashboardClass('dashboard-shell__content')}>{children}</div>
+          <LoadingAnnouncementProvider>
+            <div className={dashboardClass('dashboard-shell__content')}>{children}</div>
+          </LoadingAnnouncementProvider>
         </main>
 
         <footer className={dashboardClass('dashboard-shell__footer')}>

@@ -155,7 +155,7 @@ export function LoanApplicationList() {
       ) : null}
 
       {loading ? (
-        <LoadingState title="Loading applications" description="Fetching the latest application-stage records." />
+        <LoadingState title="Loading applications" description="Fetching the latest application-stage records." skeletonOnly />
       ) : null}
 
       {!loading && !error && applications.length === 0 ? (

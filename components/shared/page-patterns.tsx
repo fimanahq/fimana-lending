@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { classNames } from '@/utils/class-names'
+import { Skeleton } from './display'
+import { LoadingAnnouncement } from './loading-announcement'
 
 type HeadingLevel = 'h1' | 'h2' | 'h3'
 
@@ -34,6 +36,10 @@ interface StateProps {
   action?: ReactNode
   className?: string
   description?: string
+}
+
+interface LoadingStateProps extends StateProps {
+  skeletonOnly?: boolean
 }
 
 export function PageContainer({ children, className }: PageContainerProps) {
@@ -100,14 +106,22 @@ export function EmptyState({ action, className, description, title }: StateProps
   )
 }
 
-export function LoadingState({ className, description, title }: StateProps) {
+export function LoadingState({ className, description, skeletonOnly = false, title }: LoadingStateProps) {
+  const loadingLabel = description ? `${title}. ${description}` : title
+
   return (
-    <div className={classNames('state-card state-card--loading', className)} role="status" aria-live="polite">
-      <span className="state-card__spinner" aria-hidden="true" />
-      <div>
-        <strong>{title}</strong>
-        {description ? <p>{description}</p> : null}
-      </div>
+    <div className={classNames('state-card state-card--loading', className)} role={skeletonOnly ? undefined : 'status'} aria-live={skeletonOnly ? undefined : 'polite'}>
+      {skeletonOnly ? (
+        <>
+          <LoadingAnnouncement message={loadingLabel} />
+          <Skeleton className="state-card__skeleton" lines={3} />
+        </>
+      ) : (
+        <div>
+          <strong>{title}</strong>
+          {description ? <p>{description}</p> : null}
+        </div>
+      )}
     </div>
   )
 }
