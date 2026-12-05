@@ -27,6 +27,7 @@ const loan = {
     id: 'row-1',
     sequence: 1,
     dueDate: '2026-06-30',
+    scheduledTotalAmountMinor: 11_000,
     outstandingPrincipalAmountMinor: 10_000,
     outstandingInterestAmountMinor: 1_000,
     outstandingTotalAmountMinor: 11_000,

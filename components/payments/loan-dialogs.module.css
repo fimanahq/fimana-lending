@@ -141,6 +141,11 @@
     gap: 0.6rem;
   }
 
+  .paymentDialog input[type='date'] {
+    width: auto;
+    justify-self: stretch;
+  }
+
   .formGrid :global(.field),
   .formGrid :global(input) {
     min-width: 0;
