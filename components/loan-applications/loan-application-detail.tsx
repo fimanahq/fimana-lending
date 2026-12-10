@@ -447,7 +447,6 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
       <Dialog
         id="loan-application-edit-dialog"
         title="Edit loan application"
-        description="Update the application terms and regenerate the preview."
         open={isEditing}
         onClose={cancelEditing}
         className="loan-application-edit-dialog"
@@ -478,6 +477,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
       <ApplicationBreakdownPreview
         borrowerName={getApplicantName(application)}
         calculationMethod={application.calculationMethod}
+        loanStartDate={application.startDate}
         preview={preview}
       />
 
