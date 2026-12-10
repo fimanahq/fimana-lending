@@ -578,10 +578,7 @@ export function LoanApplicationForm({
           />
 
           <div className="stack">
-            <div>
-              <strong>Address</strong>
-              {mode === 'edit' ? <div className="muted">Clear every field to remove this application snapshot.</div> : null}
-            </div>
+            <strong>Address</strong>
             <div className="grid two">
               <Input
                 id={`${mode}ApplicationAddressLine1`}
@@ -738,6 +735,8 @@ export function LoanApplicationForm({
           <div className="grid two">
             <Input
               id={`${mode}ApplicationStartDate`}
+              className={mode === 'edit' ? styles.editStartDateField : undefined}
+              inputClassName={mode === 'edit' ? styles.editStartDateInput : undefined}
               label={loanApplicationLabels.startDate}
               type="date"
               value={form.startDate}

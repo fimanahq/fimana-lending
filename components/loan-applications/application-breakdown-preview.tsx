@@ -11,6 +11,7 @@ import styles from './application-breakdown-preview.module.css'
 
 interface ApplicationBreakdownPreviewProps {
   borrowerName?: string
+  loanStartDate?: string | null
   calculationMethod?: string | null
   preview: LoanApplicationComputedPreviewSnapshot | LoanApplicationPreviewSnapshot | null
 }
@@ -72,6 +73,7 @@ function getSchedule(preview: LoanApplicationComputedPreviewSnapshot | LoanAppli
 export function ApplicationBreakdownPreview({
   borrowerName,
   calculationMethod: requestedCalculationMethod,
+  loanStartDate,
   preview,
 }: ApplicationBreakdownPreviewProps) {
   const [paymentSummaryCopyStatus, setPaymentSummaryCopyStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -135,8 +137,12 @@ export function ApplicationBreakdownPreview({
   const schedule = getSchedule(preview)
   const paymentPerCutoff = totalPayment !== null && gives > 0 ? totalPayment / gives : null
   const paymentTermMonths = gives > 0 ? formatTermMonths(gives, frequency) : null
+  const startDate = loanStartDate ? new Date(loanStartDate) : null
+  const startDateSummary = startDate && Number.isFinite(startDate.getTime())
+    ? ` · Start date: ${formatDate(startDate)}`
+    : ''
   const paymentSummary = paymentPerCutoff !== null && paymentTermMonths !== null
-    ? `${formatCurrency(paymentPerCutoff, currency)} per cutoff · ${gives} cutoff${gives === 1 ? '' : 's'} · ${paymentTermMonths}`
+    ? `${formatCurrency(paymentPerCutoff, currency)} per cutoff · ${gives} cutoff${gives === 1 ? '' : 's'} · ${paymentTermMonths}${startDateSummary}`
     : null
   const paymentSummaryCopyLabel = paymentSummaryCopyStatus === 'success'
     ? 'Copied'
