@@ -1,3 +1,17 @@
 .installmentFields {
   align-items: start;
 }
+
+@media (max-width: 700px) {
+  .editStartDateField {
+    min-width: 0;
+  }
+
+  /* Let Safari stretch the native date control within the field, not its intrinsic width. */
+  .editStartDateField .editStartDateInput {
+    min-width: 0;
+    max-width: 100%;
+    width: auto;
+    justify-self: stretch;
+  }
+}
