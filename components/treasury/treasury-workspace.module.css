@@ -1,3 +1,8 @@
+.forecastLinkRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .bankTile {
   position: relative;
   display: flex;
