@@ -1,5 +1,5 @@
-import { TreasuryForecastPage } from '@/modules/treasury'
+import { redirect } from 'next/navigation'
 
-export default function ForecastPage() {
-  return <TreasuryForecastPage />
+export default function Page() {
+  redirect('/planning/forecast')
 }

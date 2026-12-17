@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeftRight, ChartNoAxesCombined, HandCoins, ListChecks, PlusCircle, RefreshCw, RotateCcw, Save, Scale, SlidersHorizontal, SquarePen, X } from 'lucide-react'
+import { ArrowLeftRight, HandCoins, ListChecks, PlusCircle, RefreshCw, RotateCcw, Save, Scale, SlidersHorizontal, SquarePen, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Badge,
@@ -745,12 +745,6 @@ export function TreasuryWorkspace() {
 
   return (
     <PageContainer className="stack">
-      <div className={styles.forecastLinkRow}>
-        <ProtectedLink href="/treasury/forecast" className="button-secondary ui-button">
-          <ChartNoAxesCombined aria-hidden="true" size={17} />
-          Forecast next cutoff
-        </ProtectedLink>
-      </div>
       {isConfigured && account && capitalSummary ? (
         <section className={styles.bankTile} aria-label="Treasury fund account">
           <div className={styles.bankTileContent}>

@@ -7,6 +7,7 @@ const protectedPaths = [
   '/loan-applications',
   '/loans',
   '/payments',
+  '/planning',
   '/rules',
   '/settings',
   '/treasury/forecast',
