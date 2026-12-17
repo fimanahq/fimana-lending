@@ -1,0 +1,312 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.header h1 {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lead,
+.muted {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #21514c;
+  color: #f9f7ef;
+}
+
+.hero > div {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.35rem;
+  background: #073a38;
+}
+
+.hero > div:nth-child(2) {
+  background: #0b4642;
+}
+
+.heroLabel {
+  color: #c6ddd5;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.hero strong {
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  line-height: 1.1;
+}
+
+.hero small {
+  color: #c6ddd5;
+}
+
+.breakdown {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.58rem 0;
+}
+
+.breakdown dt {
+  color: var(--muted);
+}
+
+.breakdown dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.breakdown .total {
+  border-bottom: 0;
+  font-weight: 800;
+}
+
+.breakdown .total dt {
+  color: inherit;
+}
+
+.planner {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.history {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.history p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.rows,
+.candidateList {
+  display: grid;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.movementRow {
+  display: grid;
+  grid-template-columns: 0.8fr 0.8fr 0.9fr 1.5fr auto;
+  align-items: end;
+  gap: 0.65rem;
+}
+
+.removeButton {
+  margin-bottom: 0.15rem;
+}
+
+.selectionRow {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.8rem;
+}
+
+.selectionRow > :first-child {
+  flex: 1 1 17rem;
+}
+
+.selectionRow > :last-child:not(:first-child) {
+  flex: 0 1 12rem;
+}
+
+.candidate {
+  display: grid;
+  gap: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.candidateTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.candidateTop h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.candidateTop p,
+.evidenceSummary,
+.dateHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.reasons {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.86rem;
+}
+
+.renewalFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12rem)) 1fr;
+  align-items: end;
+  gap: 0.7rem;
+}
+
+.dateHint {
+  padding-bottom: 0.45rem;
+}
+
+.calculateBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.calculateBar p {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.scenarioList {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenarioList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65rem;
+}
+
+.scenarioList li span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.scenarioList small {
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .fieldGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .movementRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .renewalFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dateHint {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 550px) {
+  .header,
+  .calculateBar,
+  .scenarioList li {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fieldGrid,
+  .movementRow,
+  .renewalFields {
+    grid-template-columns: 1fr;
+  }
+
+  .breakdown > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .breakdown dd {
+    text-align: left;
+  }
+}

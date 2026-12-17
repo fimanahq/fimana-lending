@@ -6,6 +6,7 @@ import { invalidateDashboardKpis } from '@/lib/dashboard-kpi-cache'
 
 interface ApiRequestInit extends RequestInit {
   timeoutMs?: number
+  readOnly?: boolean
 }
 
 export class ApiRequestError extends Error {
@@ -21,8 +22,8 @@ export class ApiRequestError extends Error {
 }
 
 export async function apiRequest<T>(input: string, init: ApiRequestInit = {}) {
-  const { timeoutMs, ...requestInit } = init
-  const changesData = Boolean(init.method && !['GET', 'HEAD', 'OPTIONS'].includes(init.method.toUpperCase()))
+  const { timeoutMs, readOnly, ...requestInit } = init
+  const changesData = !readOnly && Boolean(init.method && !['GET', 'HEAD', 'OPTIONS'].includes(init.method.toUpperCase()))
   if (changesData) {
     invalidateDashboardKpis()
   }

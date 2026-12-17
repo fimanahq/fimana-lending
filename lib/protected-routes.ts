@@ -9,6 +9,7 @@ const protectedPaths = [
   '/payments',
   '/rules',
   '/settings',
+  '/treasury/forecast',
 ]
 
 const borrowerProtectedPaths = [
