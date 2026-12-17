@@ -14,6 +14,7 @@ import { getDashboardClass } from './dashboard-styles'
 import {
   BookOpenText,
   Calculator,
+  ChartNoAxesCombined,
   CreditCard,
   FileText,
   HandCoins,
@@ -38,6 +39,7 @@ type IconName =
   | 'loans'
   | 'settings'
   | 'treasury'
+  | 'planning'
   | 'menu'
   | 'panel-left-close'
   | 'panel-left-open'
@@ -60,6 +62,7 @@ export const navItems: NavItem[] = [
   { href: '/calculator', label: 'Calculator', icon: 'calculator' },
   { href: '/rules', label: 'Guide Rules', icon: 'rules' },
   { href: '/treasury', label: 'Treasury', icon: 'treasury' },
+  { href: '/planning/forecast', label: 'Planning', icon: 'planning', aliases: ['/planning'] },
   { href: '/settings', label: 'Settings', icon: 'settings' },
 ]
 
@@ -77,6 +80,8 @@ const pathLabels: Record<string, string> = {
   schedule: 'Schedule',
   settings: 'Settings',
   treasury: 'Treasury',
+  planning: 'Planning',
+  forecast: 'Forecast',
 }
 
 const dashboardClass = (...values: Array<string | false | null | undefined>) => getDashboardClass(dashboardStyles, ...values)
@@ -86,6 +91,7 @@ const icons = {
   applications: FileText,
   loans: HandCoins,
   treasury: Landmark,
+  planning: ChartNoAxesCombined,
   payments: CreditCard,
   calculator: Calculator,
   rules: BookOpenText,

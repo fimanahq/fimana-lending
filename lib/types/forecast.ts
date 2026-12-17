@@ -36,6 +36,8 @@ export interface TreasuryCutoffForecast {
   availability: ForecastAvailability
   generatedAt: string
   asOfDate: string
+  cutoffOptions: string[]
+  timeline?: Array<{ cutoffDate: string; projectedTreasuryCashMinor: number; reserveShortfallMinor: number }>
   cutoffDate: string | null
   currency: string
   treasuryCurrency: string | null
@@ -105,6 +107,7 @@ export interface RenewalCandidatesPage {
 }
 
 export interface TreasuryCutoffPreviewInput extends ForecastAssumptions {
+  throughCutoff?: string
   renewalCount: number
   typicalNetMinor: number
   cutoffOffsetMinor: number

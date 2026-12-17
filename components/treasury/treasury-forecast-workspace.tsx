@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, Checkbox, EmptyState, ErrorBanner, Input, LoadingState, PageContainer, ProtectedLink, Select } from '@/components/shared'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
 import type { CollectionHistory, RenewalCandidate, RenewalCandidatesPage, TreasuryCutoffForecast, TreasuryCutoffPreviewInput } from '@/lib/types/forecast'
@@ -144,6 +144,8 @@ export function TreasuryForecastWorkspace() {
     setPreviewError('')
   }
 
+  const [selected, setSelected] = useState('')
+
   const load = useCallback(async () => {
     const currentLoad = ++loadVersion.current
     draftVersion.current += 1
@@ -164,6 +166,7 @@ export function TreasuryForecastWorkspace() {
       setLoading(false)
       return
     }
+    setSelected(forecastResult.value.cutoffDate ?? '')
     setForecast(forecastResult.value)
     setAssumptions(draftFromForecast(forecastResult.value))
     setDemand(emptyDemand)
@@ -228,7 +231,7 @@ export function TreasuryForecastWorkspace() {
       id: nextMovementId,
       direction: 'expense',
       amount: '',
-      plannedDate: forecast.cutoffDate!,
+      plannedDate: selected,
       description: '',
     }])
     setNextMovementId((current) => current + 1)
@@ -240,14 +243,14 @@ export function TreasuryForecastWorkspace() {
     markDraftChanged()
   }
 
-  const toggleRenewal = (candidate: RenewalCandidate, selected: boolean) => {
+  const toggleRenewal = (candidate: RenewalCandidate, checked: boolean) => {
     setRenewals((current) => {
       const next = { ...current }
-      if (selected && forecast?.cutoffDate) {
+      if (checked && forecast?.cutoffDate) {
         const maturityKey = candidate.maturityDate.slice(0, 10)
         next[candidate.loanId] = {
           amount: '',
-          plannedDate: candidate.loanStatus === 'active' && maturityKey > forecast.cutoffDate ? maturityKey : forecast.cutoffDate,
+          plannedDate: candidate.loanStatus === 'active' && maturityKey > selected ? maturityKey : selected,
         }
       } else delete next[candidate.loanId]
       return next
@@ -255,22 +258,20 @@ export function TreasuryForecastWorkspace() {
     markDraftChanged()
   }
 
-  const toggleApproved = (loanId: string, selected: boolean) => {
+  const toggleApproved = (loanId: string, checked: boolean) => {
     setApproved((current) => {
       const next = { ...current }
-      if (selected && forecast?.cutoffDate) next[loanId] = forecast.cutoffDate
+      if (checked && forecast?.cutoffDate) next[loanId] = selected
       else delete next[loanId]
       return next
     })
     markDraftChanged()
   }
 
-  const calculate = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (loading || calculating || !forecast?.cutoffDate || !assumptions || forecast.availability !== 'ready') return
-    setPreview(null)
-    setFormError('')
-    setPreviewError('')
+  const calculate = async (through = selected) => {
+    if (loading || !through || !forecast?.cutoffDate || !assumptions || forecast.availability !== 'ready') return
+    markDraftChanged()
+    setCalculating(false)
     let input: TreasuryCutoffPreviewInput
     try {
       if (Object.keys(approved).length > 50 || Object.keys(renewals).length > 50) {
@@ -282,7 +283,8 @@ export function TreasuryForecastWorkspace() {
         typicalNetMinor: parseMinor(demand.typical, 'Typical net cash'),
         cutoffOffsetMinor: parseMinor(demand.current, 'Cutoff offsets'),
         overdueOffsetMinor: parseMinor(demand.overdue, 'Overdue offsets'),
-        cutoffDate: forecast.cutoffDate,
+        cutoffDate: through,
+        ...(forecast.cutoffOptions?.length ? { throughCutoff: through } : {}),
         currency: forecast.currency,
         collectionRateBps: parseRate(assumptions.collectionRate, 'Cutoff collection rate'),
         overdueRecoveryRateBps: parseRate(assumptions.overdueRecoveryRate, 'Overdue recovery rate'),
@@ -309,39 +311,61 @@ export function TreasuryForecastWorkspace() {
       return
     }
 
+    const request = ++requestId.current
     const calculatingVersion = ++draftVersion.current
     setCalculating(true)
     try {
       const result = await previewTreasuryCutoff(input)
+      if (result.cutoffDate !== through || result.asOfDate !== forecast.asOfDate || result.currency !== forecast.currency) {
+        throw new Error('Forecast changed. Refresh before planning.')
+      }
       if (!result.demand) throw new Error('Renewal planning requires the updated forecast API.')
-      if (draftVersion.current === calculatingVersion) setPreview(result)
+      if (draftVersion.current !== calculatingVersion) return
+      setPreview(result)
     } catch (error) {
       if (draftVersion.current === calculatingVersion) {
         setPreviewError(error instanceof Error ? error.message : 'Unable to calculate this scenario.')
       }
     } finally {
-      setCalculating(false)
+      if (requestId.current === request) setCalculating(false)
     }
   }
 
-  const visible = preview ?? forecast
-  const currency = visible?.currency ?? 'PHP'
+  const requestId = useRef(0)
+  const timeline = preview?.timeline ?? []
+  const hasEarlier = (preview?.cutoffOptions?.indexOf(selected) ?? 0) > 0
+  const visible = preview ?? (selected === forecast?.cutoffDate || !forecast?.cutoffDate ? forecast : null)
+  const currency = forecast?.currency ?? 'PHP'
   const matchingPendingLoans = pendingLoans.filter((loan) => loan.loanProduct.currency === currency)
 
   return (
     <PageContainer className={styles.page}>
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>Treasury planning</p>
-          <h1>Next cutoff forecast</h1>
+          <p className={styles.eyebrow}>Planning</p>
+          <h1>Forecast</h1>
           <p className={styles.lead}>Explore collections, planned cash movements, and possible renewals before committing funds.</p>
         </div>
         <div className={styles.headerActions}>
-          <ProtectedLink href="/treasury" className="button-secondary ui-button">Back to Treasury</ProtectedLink>
+
           <Button variant="secondary" onClick={() => void load()} disabled={loading || loadingMore !== null}>{forecast?.availability === 'ready' ? 'Refresh and reset plan' : 'Refresh'}</Button>
         </div>
       </header>
 
+      {!loading && forecast?.availability === 'ready' ? (
+        <div>
+          <Select id="forecast-through" label="Forecast through cutoff" value={selected} onChange={event => {
+            const date = event.target.value
+            setSelected(date)
+            void calculate(date)
+          }}>
+            {(forecast.cutoffOptions ?? [forecast.cutoffDate!]).map(date => <option key={date} value={date}>{dateLabel(date)}</option>)}
+          </Select>
+          {!forecast.cutoffOptions?.length ? <p role="status">Only the next cutoff is available on this API version.</p> : null}
+          <p className={styles.muted}>Includes all unpaid installments from today through this date in Manila. Earlier overdue balances are separate. Renewal candidates use the next cutoff.</p>
+          <span role="status">{calculating ? 'Updating forecast…' : visible ? 'Forecast through ' + dateLabel(selected) : 'Check your draft and calculate to see this cutoff.'}</span>
+        </div>
+      ) : null}
       {loading ? <LoadingState title="Loading forecast" description="Fetching Treasury, collections, and borrower evidence." /> : null}
       {forecastError ? <ErrorBanner title="Forecast unavailable" message={forecastError} action={<Button variant="secondary" onClick={() => void load()}>Retry</Button>} /> : null}
 
@@ -374,7 +398,7 @@ export function TreasuryForecastWorkspace() {
               <Card title="How the cash projection is built" description={`Collected by cutoff: ${visible.assumptions.collectionRateBps / 100}% of scheduled amounts and ${visible.assumptions.overdueRecoveryRateBps / 100}% of overdue amounts. Credited to Treasury: ${visible.assumptions.treasuryCreditShareBps / 100}%.`}>
                 <dl className={styles.breakdown}>
                   <div><dt>Cash today</dt><dd>{money(visible.amounts.treasuryCashNowMinor, currency)}</dd></div>
-                  <div><dt>Next cutoff outstanding</dt><dd>{money(visible.amounts.currentCutoffOutstandingMinor, currency)}</dd></div>
+                  <div><dt>Outstanding through cutoff</dt><dd>{money(visible.amounts.currentCutoffOutstandingMinor, currency)}</dd></div>
                   <div><dt>Assumed cutoff receipts to Treasury</dt><dd>+ {money(visible.amounts.currentCutoffTreasuryReceiptsMinor, currency)}</dd></div>
                   <div><dt>Carried overdue outstanding</dt><dd>{money(visible.amounts.carriedOverdueOutstandingMinor, currency)}</dd></div>
                   <div><dt>Assumed overdue receipts to Treasury</dt><dd>+ {money(visible.amounts.overdueTreasuryReceiptsMinor, currency)}</dd></div>
@@ -391,8 +415,27 @@ export function TreasuryForecastWorkspace() {
         </>
       ) : null}
 
+      {!loading && preview && hasEarlier ? (
+        <Card title="Cash by cutoff" description="Each balance includes all receipts and dated releases through that day. Compare balances without adding them together.">
+          {timeline.length === 0 ? <p role="status">{preview.timeline
+            ? 'Only the selected total is shown because renewal counts and offsets have no individual dates. Use dated proposals and zero offsets for a cutoff breakdown.'
+            : 'Earlier projections require the updated forecast API.'}</p> : (
+            <dl className={styles.breakdown}>
+              {timeline.map(row => (
+                <div key={row.cutoffDate}>
+                  <dt>{dateLabel(row.cutoffDate)}</dt>
+                  <dd>{money(row.projectedTreasuryCashMinor, currency)}<br />
+                    <small>Extra cash needed {money(row.reserveShortfallMinor, currency)}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Card>
+      ) : null}
+
       {!loading && forecast?.availability === 'ready' && assumptions ? (
-        <form className={styles.planner} onSubmit={(event) => void calculate(event)}>
+        <form className={styles.planner} onSubmit={(event) => { event.preventDefault(); void calculate() }}>
           <Card title="Scenario assumptions" description="These are your assumptions, not measured probabilities. The default assumes all scheduled cutoff payments arrive and no overdue recovery.">
             <HistoricalRate forecast={forecast} onApply={(collectionRate) => {
               setAssumptions({ ...assumptions, collectionRate })
@@ -462,7 +505,7 @@ export function TreasuryForecastWorkspace() {
                     <div className={styles.renewalFields}>
                       <Input id={`renewal-amount-${candidate.loanId}`} label="Proposed release amount" type="number" min="0.01" step="0.01" value={renewals[candidate.loanId].amount} onChange={(event) => { setRenewals((current) => ({ ...current, [candidate.loanId]: { ...current[candidate.loanId], amount: event.target.value } })); markDraftChanged() }} />
                       <Input id={`renewal-date-${candidate.loanId}`} label="Planned release date" type="date" min={forecast.asOfDate} value={renewals[candidate.loanId].plannedDate} onChange={(event) => { setRenewals((current) => ({ ...current, [candidate.loanId]: { ...current[candidate.loanId], plannedDate: event.target.value } })); markDraftChanged() }} />
-                      <p className={styles.dateHint}>{renewals[candidate.loanId].plannedDate > forecast.cutoffDate! ? 'After this cutoff: excluded from projected cash.' : 'On or before this cutoff: included in projected cash.'}</p>
+                      <p className={styles.dateHint}>{renewals[candidate.loanId].plannedDate > selected ? 'After this cutoff: excluded from projected cash.' : 'On or before this cutoff: included in projected cash.'}</p>
                     </div>
                   ) : null}
                 </article>
@@ -471,8 +514,8 @@ export function TreasuryForecastWorkspace() {
             {candidatePage < candidateTotalPages ? <Button variant="secondary" disabled={loadingMore !== null} onClick={() => void loadMore('candidates')}>{loadingMore === 'candidates' ? 'Loading…' : 'Load more candidates'}</Button> : null}
           </Card>
 
-          <Card title="Renewal cash by next cutoff" description="Manual estimate · Loan records do not link renewals to earlier loans, so historical take-up and timing are unavailable.">
-            <p>Count possible renewals through {dateLabel(forecast.cutoffDate!)} in Manila. Include selected proposals in this count. Each replaces one estimate with its entered payout. Selected proposals always count if due by cutoff.</p>
+          <Card title="Renewal cash by selected cutoff" description="Manual estimate · Loan records do not link renewals to earlier loans, so historical take-up and timing are unavailable.">
+            <p>Count possible renewals through {dateLabel(selected)} in Manila. Include selected proposals in this count. Each replaces one estimate with its entered payout. Selected proposals always count if due by cutoff.</p>
             <p>Exclude approved releases and expenses already listed. Enter cash leaving Treasury after deductions for every payout. Remove repayments settled without cash from dues below before collection rates apply.</p>
             <div className={styles.fieldGrid}>
               {(Object.keys(demandFields) as Array<keyof typeof demandFields>).map(key => (
@@ -496,7 +539,7 @@ export function TreasuryForecastWorkspace() {
               {preview ? <strong>Projected cash: {money(preview.amounts.projectedTreasuryCashMinor, currency)} · {preview.amounts.reserveShortfallMinor
                 ? `Reserve shortfall: ${money(preview.amounts.reserveShortfallMinor, currency)}`
                 : `Above reserve: ${money(preview.amounts.cashAvailableAboveReserveMinor, currency)}`}</strong>
-                : calculating ? 'Calculating scenario…' : 'Showing the base forecast. Calculate to include your draft choices.'}
+                : calculating ? 'Calculating scenario…' : 'Calculate to include your draft choices.'}
               {' '}This plan is not saved or submitted for approval.
             </p>
             <Button type="submit" disabled={calculating || loading}>{calculating ? 'Calculating…' : 'Calculate scenario'}</Button>
