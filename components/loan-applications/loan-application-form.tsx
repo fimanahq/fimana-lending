@@ -553,11 +553,11 @@ export function LoanApplicationForm({
         <ErrorState title="Missing loan application details" description={validationError} />
       ) : null}
 
-      {loadingBorrowers ? (
+      {loadingBorrowers && borrowers.length === 0 ? (
         <LoadingState title="Loading borrowers" description="Fetching borrower records for the loan application." />
       ) : null}
 
-      {!loadingBorrowers && borrowers.length === 0 && mode !== 'create' ? (
+      {!loadingBorrowers && !error && borrowers.length === 0 && mode !== 'create' ? (
         <EmptyState title="No active borrowers found" description="Create a borrower before starting a loan application." />
       ) : null}
 
@@ -566,7 +566,7 @@ export function LoanApplicationForm({
           <SearchableSelect
             id={`${mode}ApplicationBorrower`}
             label={loanApplicationLabels.borrower}
-            placeholder="Select borrower"
+            placeholder={loadingBorrowers ? 'Loading borrowers…' : 'Select borrower'}
             options={borrowerOptions}
             value={form.borrowerId}
             loading={loadingBorrowers}

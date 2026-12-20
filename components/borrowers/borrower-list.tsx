@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   Badge,
   Button,
@@ -46,7 +46,9 @@ export function BorrowerList() {
   const [totalItems, setTotalItems] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
 
+  const loadVersion = useRef(0)
   const loadBorrowers = useCallback(async () => {
+    const version = ++loadVersion.current
     setLoading(true)
     setError('')
 
@@ -58,13 +60,15 @@ export function BorrowerList() {
         hasDefaultedLoan: activeFilter === 'defaulted' ? true : undefined,
       })
 
+      if (version !== loadVersion.current) return
       setBorrowers(response.items)
       setTotalItems(response.total)
       setTotalPages(Math.max(response.totalPages, 1))
     } catch (caughtError) {
+      if (version !== loadVersion.current) return
       setError(caughtError instanceof Error ? caughtError.message : 'Unable to load borrowers')
     } finally {
-      setLoading(false)
+      if (version === loadVersion.current) setLoading(false)
     }
   }, [page, searchQuery, activeFilter])
 
@@ -77,6 +81,7 @@ export function BorrowerList() {
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, borrowerId: string) => {
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openBorrower(borrowerId)
@@ -118,7 +123,7 @@ export function BorrowerList() {
       />
 
       {loading ? (
-        <LoadingState title="Loading borrowers" description="Fetching borrower records from the service." skeletonOnly />
+        <LoadingState title="Loading borrowers" variant="table" />
       ) : null}
 
       {!loading && error ? (

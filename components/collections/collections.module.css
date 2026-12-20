@@ -8,6 +8,7 @@
 }
 
 .cursorPagination {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -35,6 +36,8 @@
 }
 
 .summaryCard strong {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   font-size: 1.35rem;
 }
 
@@ -138,12 +141,12 @@
   background: var(--surface-inverse);
 }
 
-.detailBalance span,
+.detailBalance > span,
 .detailBalance p {
   color: rgba(255, 253, 248, 0.72);
 }
 
-.detailBalance span {
+.detailBalance > span {
   font-family: var(--font-heading), sans-serif;
   font-size: 0.78rem;
   font-weight: 800;

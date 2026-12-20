@@ -173,6 +173,7 @@ export function LoansList({ listState }: LoansListProps) {
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, loanId: string) => {
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openLoan(loanId)
@@ -226,7 +227,7 @@ export function LoansList({ listState }: LoansListProps) {
       ) : null}
 
       {loading ? (
-        <LoadingState title="Loading loans" description="Fetching the official loan records." skeletonOnly />
+        <LoadingState title="Loading loans" variant="table" />
       ) : null}
 
       {!loading && !error && loans.length === 0 ? (

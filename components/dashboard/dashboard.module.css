@@ -117,9 +117,11 @@
   transform: translateX(-0.25em) scaleX(0.96);
 }
 
-.dashboard-shell--nav-collapsed .dashboard-shell__sidebarBrandGroup:hover .dashboard-shell__sidebarBrand,
-.dashboard-shell--nav-collapsed .dashboard-shell__sidebarBrandGroup:focus-within .dashboard-shell__sidebarBrand {
-  opacity: 0;
+@media (min-width: 981px) {
+  .dashboard-shell--nav-collapsed .dashboard-shell__sidebarBrandGroup:hover .dashboard-shell__sidebarBrand,
+  .dashboard-shell--nav-collapsed .dashboard-shell__sidebarBrandGroup:focus-within .dashboard-shell__sidebarBrand {
+    opacity: 0;
+  }
 }
 
 .dashboard-shell__sidebarClose {
@@ -439,6 +441,8 @@
 }
 
 .dashboard-shell__accountDropdown {
+  max-width: calc(100vw - 2rem);
+  overflow-wrap: anywhere;
   position: absolute;
   top: calc(100% + 0.65rem);
   right: 0;
@@ -686,18 +690,26 @@
   grid-column: span 2;
 }
 
-.dashboard-overview--loading :global(.ui-skeleton__line) {
-  height: 1.1rem;
+.dashboard-overview__statLabel:global(.ui-skeleton) {
+  width: min(80%, 12rem);
+  padding-block: 0.35rem;
 }
 
-.dashboard-overview--loading .dashboard-overview__statCard :global(.ui-skeleton) {
-  margin-top: auto;
+.dashboard-overview__statValue:global(.ui-skeleton) {
+  width: min(85%, 14rem);
 }
 
-.dashboard-overview--loading .dashboard-overview__progressCard :global(.ui-skeleton),
-.dashboard-overview--loading .dashboard-overview__tableCard :global(.ui-skeleton) {
-  min-height: 12rem;
-  align-content: start;
+.dashboard-overview__statValue :global(.ui-skeleton__line) {
+  height: 1em;
+  border-radius: 0.4rem;
+}
+
+.dashboard-overview__statBreakdownRow :global(.ui-skeleton) {
+  width: 85%;
+}
+
+.dashboard-overview__statCard--ink :global(.ui-skeleton__line) {
+  background-color: rgba(255, 255, 255, 0.24);
 }
 
 .dashboard-overview__deferredBlock {
@@ -710,17 +722,8 @@
   justify-content: center;
 }
 
-.dashboard-overview__loadingBar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-}
-
-.dashboard-overview__refreshStatus {
-  margin: -1.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+.dashboard-overview__interestCard .dashboard-overview__loadingPlaceholder {
+  min-height: 22rem;
 }
 
 .dashboard-overview__deferredBlock :global(.ui-skeleton) {
@@ -751,7 +754,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
-  align-self: start;
+  align-self: stretch;
   column-gap: 0.75rem;
   min-height: 0;
   padding-block: 1.1rem;
@@ -832,7 +835,7 @@
   letter-spacing: -0.05em;
   overflow-wrap: anywhere;
   word-break: break-word;
-  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-overview__statMeta {
@@ -1136,14 +1139,6 @@
   height: 1rem;
 }
 
-.dashboard-overview__interestChartToolbarPlaceholder {
-  width: 2.375rem;
-  height: 2.375rem;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: rgba(97, 84, 62, 0.09);
-}
-
 .dashboard-overview__interestChartRotateHint {
   display: none;
   margin: 0;
@@ -1156,17 +1151,13 @@
   text-align: center;
 }
 
-.dashboard-overview__interestChartLegend,
-.dashboard-overview__interestChartLegendPlaceholder {
+.dashboard-overview__interestChartLegend {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.45rem 1rem;
   margin: 0;
   padding: 0 0.5rem;
-}
-
-.dashboard-overview__interestChartLegend {
   list-style: none;
 }
 
@@ -1201,13 +1192,6 @@
 
 .dashboard-overview__interestChartLegendSwatch--line-dashed {
   border-top-style: dashed;
-}
-
-.dashboard-overview__interestChartLegendPlaceholder span {
-  width: 6.5rem;
-  height: 0.8rem;
-  border-radius: 999px;
-  background: rgba(97, 84, 62, 0.09);
 }
 
 .dashboard-overview__interestChart {
@@ -1544,6 +1528,8 @@
 }
 
 .dashboard-overview__miniValue {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   color: #17140f;
   font-family: var(--font-heading), sans-serif;
   font-size: 1.5rem;
@@ -2226,16 +2212,18 @@
   }
 
   .dashboard-shell__sidebar {
+    visibility: hidden;
     position: fixed;
     inset: 0 auto 0 0;
     width: min(20.5rem, calc(100vw - 2rem));
     height: 100vh;
+    height: 100dvh;
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: 1.25rem 1rem;
     border-radius: 0 1.75rem 1.75rem 0;
     box-shadow: 24px 0 54px rgba(29, 28, 18, 0.16);
     transform: translateX(calc(-100% - 1rem));
-    transition: transform 180ms ease;
+    transition: transform 180ms ease, visibility 180ms;
     overflow-x: hidden;
     overflow-y: auto;
     z-index: 30;
@@ -2246,7 +2234,7 @@
   }
 
   .dashboard-shell__sidebarBrandGroup {
-    padding-right: 1.75rem;
+    padding-right: 44px;
   }
 
   .dashboard-shell__sidebarControls {
@@ -2256,6 +2244,7 @@
   }
 
   .dashboard-shell--sidebar-open .dashboard-shell__sidebar {
+    visibility: visible;
     transform: translateX(0);
   }
 
@@ -2313,7 +2302,11 @@
 
   .dashboard-shell__sidebarClose,
   .dashboard-shell__menuButton {
+    width: 44px;
+    height: 44px;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .dashboard-shell__sidebarToggle,
@@ -2386,9 +2379,9 @@
   }
 
   .dashboard-shell__accountButton {
-    width: 2.4rem;
-    height: 2.4rem;
-    min-height: 2.4rem;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
     padding: 0.2rem;
   }
 
@@ -2578,5 +2571,32 @@
   .dashboard-overview__interestChartFrame--expanded .dashboard-overview__interestChartRotateHint,
   .dashboard-overview__interestChartFrame:fullscreen .dashboard-overview__interestChartRotateHint {
     display: block;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1260px) {
+  .dashboard-overview__kpiGrid,
+  .dashboard-overview__miniGrid--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .dashboard-overview__statCard--capitalBasis,
+  .dashboard-overview__miniGrid--five > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1260px) {
+  .dashboard-overview__activeLoansMix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell,
+  .dashboard-shell__sidebar,
+  .dashboard-shell__backdrop {
+    transition: none;
   }
 }

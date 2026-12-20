@@ -201,3 +201,10 @@
     line-height: 1.35;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .indicatorLoading {
+    animation: none;
+  }
+}

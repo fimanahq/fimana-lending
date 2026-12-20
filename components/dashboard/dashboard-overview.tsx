@@ -5,7 +5,7 @@ import type { DashboardApplicationOverview, DashboardRecentApplication } from '@
 import type { DashboardOverviewData, DashboardProgressSegment } from '@/components/dashboard/dashboard-overview-data'
 import { Badge, ProtectedLink as Link } from '@/components/shared'
 import { classNames } from '@/utils/class-names'
-import { DashboardPortfolioChartLoader } from './dashboard-portfolio-chart-loader'
+import { DashboardPortfolioChart } from './dashboard-portfolio-chart'
 import { DashboardMonthlyReceivables } from './dashboard-monthly-receivables'
 import { DashboardProfitGrowth } from './dashboard-profit-growth'
 import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
@@ -180,7 +180,7 @@ function ProfitOutlookPanel({
         <div className={dashboardClass('dashboard-overview__mixCardBody')}>
           {hasPositiveNetProfit ? (
             <>
-              <DashboardPortfolioChartLoader
+              <DashboardPortfolioChart
                 caption="Collected net profit and remaining net projected profit. Projected amounts are expected future profit, not current cash."
                 centerKicker="Profit outlook"
                 centerSubvalue={`${formatBasisPointsPercentage(projectedProfitVsCapitalBps)} vs capital`}
@@ -448,7 +448,7 @@ function ActiveLoansPanel({
         <div className={dashboardClass('dashboard-overview__activeLoansBody')}>
           <section className={dashboardClass('dashboard-overview__activeLoansMain')} aria-label="Active loan balance mix">
             <div className={dashboardClass('dashboard-overview__activeLoansMix')}>
-              <DashboardPortfolioChartLoader
+              <DashboardPortfolioChart
                 caption="Principal and expected profit still receivable from active loans."
                 centerKicker="Active loan mix"
                 centerSubvalue={`${summary.activeLoanCount.toLocaleString('en-PH')} active loan${summary.activeLoanCount === 1 ? '' : 's'}`}
@@ -526,7 +526,7 @@ function CurrentCapitalPositionPanel({
 
       {liveCapitalPositionMinor > 0 ? (
         <div className={dashboardClass('dashboard-overview__mixCardBody')}>
-          <DashboardPortfolioChartLoader
+          <DashboardPortfolioChart
             caption="Cash and deployed principal within live capital. Defaulted principal is excluded."
             centerKicker="Live capital"
             centerSubvalue="Excludes write-offs"

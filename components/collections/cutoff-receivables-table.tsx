@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { Button, DataTable, EmptyState, LoadingIndicator, Pagination, TableShell } from '@/components/shared'
+import { Button, DataTable, EmptyState, Pagination, TableShell } from '@/components/shared'
 import { ViewIcon } from '@/components/shared/table-icons'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { CollectionsPagination, DashboardCutoffReceivable } from '@/lib/types/lending'
@@ -48,7 +48,6 @@ export function CutoffReceivablesTable({
       <Button variant="secondary" size="sm" disabled={loading || !cursorPagination.hasNewer || !cursorPagination.newerCursor} onClick={() => cursorPagination.newerCursor && onCursorPageChange?.('newer', cursorPagination.newerCursor)}>Previous</Button>
       <span>Page {page}</span>
       <Button variant="secondary" size="sm" disabled={loading || !cursorPagination.hasOlder || !cursorPagination.olderCursor} onClick={() => cursorPagination.olderCursor && onCursorPageChange?.('older', cursorPagination.olderCursor)}>Next</Button>
-      {loading ? <LoadingIndicator label="Loading cutoffs…" /> : null}
     </nav>
   ) : (
     <Pagination
@@ -57,6 +56,7 @@ export function CutoffReceivablesTable({
       totalItems={'total' in pagination ? pagination.total : undefined}
       itemLabel="cutoffs"
       loading={loading}
+      showLoadingIndicator={false}
       onPageChange={onPageChange}
     />
   )
@@ -66,6 +66,7 @@ export function CutoffReceivablesTable({
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, cutoffDate: string) => {
+    if (event.target !== event.currentTarget) return
     if (onSelectCutoff && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
       onSelectCutoff(cutoffDate)

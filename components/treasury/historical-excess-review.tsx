@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Button,
   Checkbox,
@@ -30,22 +30,34 @@ export function HistoricalExcessReview() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-
-  const loadPayments = useCallback(async () => {
-    const result = await getUnallocatedPaymentReviews(page)
-    setPayments(result.items)
-    setTotal(result.total)
-    setTotalPages(result.totalPages)
-    if (result.total > 0 && page > Math.max(result.totalPages, 1)) {
-      setPage(Math.max(result.totalPages, 1))
-    }
-  }, [page])
+  const [loadError, setLoadError] = useState('')
+  const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
-    void loadPayments()
-      .catch((caughtError) => setError(caughtError instanceof Error ? caughtError.message : 'Unable to load historical excess payments.'))
-      .finally(() => setLoading(false))
-  }, [loadPayments])
+    let cancelled = false
+    setLoadError('')
+    setLoading(true)
+    void getUnallocatedPaymentReviews(page)
+      .then((result) => {
+        if (cancelled) return
+        setPayments(result.items)
+        setTotal(result.total)
+        setTotalPages(result.totalPages)
+        if (result.total > 0 && page > Math.max(result.totalPages, 1)) {
+          setPage(Math.max(result.totalPages, 1))
+        }
+      })
+      .catch((caughtError) => {
+        if (!cancelled) {
+          setLoadError(caughtError instanceof Error ? caughtError.message : 'Unable to load historical excess payments.')
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [page, reloadToken])
 
   const handleConvert = async () => {
     if (!selectedPayment) return
@@ -54,7 +66,8 @@ export function HistoricalExcessReview() {
     const toastId = showLoading('Converting historical excess...')
     try {
       await classifyHistoricalExcessAsProfit(selectedPayment.loanId, selectedPayment.id, creditTreasury)
-      await loadPayments()
+      setLoading(true)
+      setReloadToken((current) => current + 1)
       setSelectedPayment(null)
       setCreditTreasury(false)
       update(toastId, 'Historical excess classified as profit.', { tone: 'success', title: 'Success' })
@@ -83,14 +96,21 @@ export function HistoricalExcessReview() {
         <ProtectedLink href="/treasury" className="button-secondary ui-button">Back to Treasury</ProtectedLink>
       </header>
 
-      {error ? <ErrorBanner title="Historical excess review failed" message={error} /> : null}
-      {loading ? <LoadingState title="Loading historical excess" description="Fetching unallocated payment records." /> : null}
+      {loading ? <LoadingState title="Loading historical excess" variant="table" /> : null}
 
-      {!loading && payments.length === 0 ? (
+      {loadError ? (
+        <ErrorBanner
+          title="Unable to load historical payments"
+          message={loadError}
+          action={<Button variant="secondary" onClick={() => setReloadToken((current) => current + 1)}>Retry</Button>}
+        />
+      ) : null}
+
+      {!loading && !loadError && payments.length === 0 ? (
         <EmptyState title="No historical excess to review" description="All historical payments have been classified." />
       ) : null}
 
-      {!loading && payments.length > 0 ? (
+      {!loading && !loadError && payments.length > 0 ? (
         <TableShell
           label="Historical unallocated payment review"
           title={`${payments.length.toLocaleString('en-PH')} payment${payments.length === 1 ? '' : 's'} on this page · ${formatCurrency(pageTotalMinor / 100, currency)}`}
@@ -108,7 +128,7 @@ export function HistoricalExcessReview() {
                   </td>
                   <td>{formatDate(payment.paymentDate)}</td>
                   <td>{formatCurrency(payment.unallocatedAmountMinor / 100, payment.currency)}</td>
-                  <td><Button variant="secondary" onClick={() => setSelectedPayment(payment)}>Review</Button></td>
+                  <td><Button variant="secondary" onClick={() => { setError(''); setSelectedPayment(payment) }}>Review</Button></td>
                 </tr>
               ))}
             </tbody>
@@ -116,7 +136,7 @@ export function HistoricalExcessReview() {
         </TableShell>
       ) : null}
 
-      {!loading && total > 0 ? (
+      {!loading && !loadError && total > 0 ? (
         <Pagination
           page={page}
           totalPages={totalPages}
@@ -130,6 +150,7 @@ export function HistoricalExcessReview() {
       <Dialog
         id="historical-excess-confirmation-dialog"
         open={Boolean(selectedPayment)}
+        dismissDisabled={submitting}
         title="Convert excess to profit?"
         description="This permanently recognizes the selected amount as non-refundable earned profit."
         onClose={() => {
@@ -141,6 +162,7 @@ export function HistoricalExcessReview() {
       >
         {selectedPayment ? (
           <div className="stack">
+            {error ? <ErrorBanner title="Historical excess review failed" message={error} /> : null}
             <div className="notice danger">
               {formatCurrency(selectedPayment.unallocatedAmountMinor / 100, selectedPayment.currency)} from {selectedPayment.receiptNumber} will no longer be treated as unallocated.
               {creditTreasury

@@ -35,6 +35,8 @@
   margin-top: 0.25rem;
   font-family: var(--font-heading);
   font-size: 2.65rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   line-height: 1;
 }
@@ -71,6 +73,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
+.bankActionLabel {
+  display: none;
+}
+
 .bankActionButton:hover,
 .bankActionButton:focus-visible {
   transform: translateY(-1px);
@@ -93,13 +99,13 @@
 
 .bankActionInterest {
   border-color: rgba(255, 210, 143, 0.16);
-  background: linear-gradient(135deg, #b36018 0%, #d98345 100%);
+  background: #984a0c;
   color: #fffdf8;
 }
 
 .bankActionCapital {
   border-color: rgba(169, 213, 255, 0.16);
-  background: linear-gradient(135deg, #1f5e75 0%, #2d8293 100%);
+  background: #1f6379;
   color: #f2fbff;
 }
 
@@ -170,6 +176,7 @@
 }
 
 .capitalSummaryGrid dd {
+  overflow-wrap: anywhere;
   margin: 0.35rem 0 0;
   color: var(--text-soft);
   font-family: var(--font-heading);
@@ -326,7 +333,7 @@
   min-width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.9rem;
-  background: linear-gradient(135deg, #b36018 0%, #d98345 100%);
+  background: #984a0c;
   color: #fffdf8;
   box-shadow: 0 14px 28px rgba(146, 75, 16, 0.2);
 }
@@ -387,16 +394,41 @@
   }
 
   .bankMetaGrid {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-top: 1rem;
   }
 
   .bankActions {
-    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.5rem;
   }
 
-  .bankActionButton {
-    flex: 1;
+  .bankActions .bankActionButton {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 0.55rem;
+    border-radius: 0.7rem;
+    font-size: 0.86rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .bankActionButton svg {
+    flex: none;
+  }
+
+  .bankActionLabel {
+    display: inline;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bankActionReview {
+    grid-column: 1 / -1;
   }
 
   .capitalSummaryGrid {
@@ -405,12 +437,9 @@
 }
 
 @media (max-width: 560px) {
-  .bankActions {
-    flex-direction: column;
-  }
-
-  .bankActionButton {
-    width: 100%;
+  .bankTile {
+    gap: 1rem;
+    padding: 1rem;
   }
 
   .capitalSummaryGrid {
@@ -451,4 +480,12 @@
 .movementToolbar {
   display: flex;
   justify-content: flex-end;
+}
+
+
+@media (max-width: 360px) {
+  .bankActions,
+  .bankMetaGrid {
+    grid-template-columns: 1fr;
+  }
 }

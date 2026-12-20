@@ -74,7 +74,11 @@ export interface LoanAdjustmentDialogProps {
   open: boolean
 }
 
-export function LoanAdjustmentDialog({
+export function LoanAdjustmentDialog(props: LoanAdjustmentDialogProps) {
+  return props.open ? <LoanAdjustmentDialogContent key={props.loanId} {...props} /> : null
+}
+
+function LoanAdjustmentDialogContent({
   loanId,
   onAdjustmentPosted,
   onClose,
@@ -82,7 +86,7 @@ export function LoanAdjustmentDialog({
 }: LoanAdjustmentDialogProps) {
   const { dismiss, loading: showLoading, update } = useToast()
   const [detail, setDetail] = useState<LoanAdjustmentDetail | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(loanId))
   const [detailError, setDetailError] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -98,10 +102,15 @@ export function LoanAdjustmentDialog({
     }
 
     setLoading(true)
+    setDetail(null)
     setDetailError('')
 
     try {
-      setDetail(await getLoanAdjustmentDetail(loanId))
+      const nextDetail = await getLoanAdjustmentDetail(loanId)
+      if (nextDetail.loan.id !== loanId) {
+        throw new Error('Loaded loan does not match the selected loan. Retry to continue.')
+      }
+      setDetail(nextDetail)
     } catch (caughtError) {
       setDetailError(caughtError instanceof Error ? caughtError.message : 'Unable to load loan detail')
     } finally {
@@ -110,22 +119,8 @@ export function LoanAdjustmentDialog({
   }, [loanId])
 
   useEffect(() => {
-    if (!open) {
-      return
-    }
-
     void loadLoan()
-  }, [loadLoan, open])
-
-  useEffect(() => {
-    if (!open) {
-      setAdjustmentDate(todayDateValue())
-      setAmount('')
-      setReason('')
-      setComponent('interest')
-      setSubmitError('')
-    }
-  }, [open])
+  }, [loadLoan])
 
   const handleSubmit = async () => {
     const amountMinor = toAmountMinor(amount)
@@ -243,6 +238,7 @@ export function LoanAdjustmentDialog({
       id="loan-adjustment-dialog"
       open={open}
       onClose={onClose}
+      dismissDisabled={submitting}
       title="Loan Adjustment"
       className={styles.dialog}
     >

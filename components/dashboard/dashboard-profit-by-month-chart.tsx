@@ -229,10 +229,6 @@ function ProfitChartLegend({ items }: { items: ChartLegendItem[] }) {
   )
 }
 
-function getCompactChartPreference() {
-  return typeof window !== 'undefined' && window.matchMedia(COMPACT_CHART_MEDIA_QUERY).matches
-}
-
 export type DashboardProfitByMonthChartProps = {
   averageMonthlyProfitMinor?: number
   currency: string
@@ -248,7 +244,8 @@ export function DashboardProfitByMonthChart({
   showInterestDue = true,
   variant = 'profit',
 }: DashboardProfitByMonthChartProps) {
-  const [isCompactViewport, setIsCompactViewport] = useState(getCompactChartPreference)
+  // Match the server markup until the viewport effect runs on the client.
+  const [isCompactViewport, setIsCompactViewport] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const chartFrameRef = useRef<HTMLDivElement>(null)
   const chartViewerId = useId()
