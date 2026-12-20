@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { classNames } from '@/utils/class-names'
-import { Skeleton } from './display'
+import { LoadingIndicator, Skeleton } from './display'
 import { LoadingAnnouncement } from './loading-announcement'
 
 type HeadingLevel = 'h1' | 'h2' | 'h3'
@@ -39,7 +39,7 @@ interface StateProps {
 }
 
 interface LoadingStateProps extends StateProps {
-  skeletonOnly?: boolean
+  variant?: 'section' | 'table'
 }
 
 export function PageContainer({ children, className }: PageContainerProps) {
@@ -106,22 +106,23 @@ export function EmptyState({ action, className, description, title }: StateProps
   )
 }
 
-export function LoadingState({ className, description, skeletonOnly = false, title }: LoadingStateProps) {
-  const loadingLabel = description ? `${title}. ${description}` : title
+export function LoadingState({ className, description, title, variant = 'section' }: LoadingStateProps) {
+  if (variant === 'table') {
+    return (
+      <>
+        <LoadingAnnouncement message={title} />
+        <div className={classNames('card panel ui-table-loading', className)} aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} lines={5} />
+          ))}
+        </div>
+      </>
+    )
+  }
 
   return (
-    <div className={classNames('state-card state-card--loading', className)} role={skeletonOnly ? undefined : 'status'} aria-live={skeletonOnly ? undefined : 'polite'}>
-      {skeletonOnly ? (
-        <>
-          <LoadingAnnouncement message={loadingLabel} />
-          <Skeleton className="state-card__skeleton" lines={3} />
-        </>
-      ) : (
-        <div>
-          <strong>{title}</strong>
-          {description ? <p>{description}</p> : null}
-        </div>
-      )}
+    <div className={classNames('ui-section-loading', className)}>
+      <LoadingIndicator label={title} showLabel aria-label={description ? `${title}. ${description}` : title} />
     </div>
   )
 }

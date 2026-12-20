@@ -15,7 +15,14 @@ type AssumptionDraft = {
   reserve: string
 }
 type MovementDraft = { id: number; direction: 'inflow' | 'expense'; amount: string; plannedDate: string; description: string }
-type RenewalDraft = { amount: string; plannedDate: string }
+type RenewalDraft = { amount: string; plannedDate: string; recordedAmount: string }
+
+function recordedAmount(candidate: RenewalCandidate): string {
+  const minor = candidate.recordedNetReleaseMinor
+  if (typeof minor !== 'number' || !Number.isSafeInteger(minor) || minor <= 0) return ''
+  const digits = String(minor).padStart(3, '0')
+  return digits.slice(0, -2) + '.' + digits.slice(-2)
+}
 
 function money(amountMinor: number | null, currency: string) {
   return amountMinor === null ? 'Unavailable' : formatCurrency(amountMinor / 100, currency)
@@ -248,8 +255,10 @@ export function TreasuryForecastWorkspace() {
       const next = { ...current }
       if (checked && forecast?.cutoffDate) {
         const maturityKey = candidate.maturityDate.slice(0, 10)
+        const amount = recordedAmount(candidate)
         next[candidate.loanId] = {
-          amount: '',
+          amount,
+          recordedAmount: amount,
           plannedDate: candidate.loanStatus === 'active' && maturityKey > selected ? maturityKey : selected,
         }
       } else delete next[candidate.loanId]
@@ -297,11 +306,16 @@ export function TreasuryForecastWorkspace() {
           description: item.description,
         })),
         approvedDisbursements: Object.entries(approved).map(([loanId, plannedDate]) => ({ loanId, plannedDate })),
-        renewals: Object.entries(renewals).map(([sourceLoanId, draft]) => ({
-          sourceLoanId,
-          amountMinor: parseMinor(draft.amount, 'Proposed renewal', false),
-          plannedDate: draft.plannedDate,
-        })),
+        renewals: Object.entries(renewals).map(([sourceLoanId, draft]) => {
+          const amountMinor = parseMinor(draft.amount, 'Proposed renewal', false)
+          const usesOriginal = draft.recordedAmount && amountMinor === parseMinor(draft.recordedAmount, 'Recorded release')
+          return {
+            sourceLoanId,
+            amountMinor,
+            ...(usesOriginal ? { useRecordedNet: true } : {}),
+            plannedDate: draft.plannedDate,
+          }
+        }),
       }
       for (const item of [...input.plannedMovements, ...input.approvedDisbursements, ...input.renewals]) {
         if (!item.plannedDate || item.plannedDate < forecast.asOfDate) throw new Error('Planned dates must be today or later.')
@@ -505,7 +519,11 @@ export function TreasuryForecastWorkspace() {
                     <div className={styles.renewalFields}>
                       <Input id={`renewal-amount-${candidate.loanId}`} label="Proposed release amount" type="number" min="0.01" step="0.01" value={renewals[candidate.loanId].amount} onChange={(event) => { setRenewals((current) => ({ ...current, [candidate.loanId]: { ...current[candidate.loanId], amount: event.target.value } })); markDraftChanged() }} />
                       <Input id={`renewal-date-${candidate.loanId}`} label="Planned release date" type="date" min={forecast.asOfDate} value={renewals[candidate.loanId].plannedDate} onChange={(event) => { setRenewals((current) => ({ ...current, [candidate.loanId]: { ...current[candidate.loanId], plannedDate: event.target.value } })); markDraftChanged() }} />
-                      <p className={styles.dateHint}>{renewals[candidate.loanId].plannedDate > selected ? 'After this cutoff: excluded from projected cash.' : 'On or before this cutoff: included in projected cash.'}</p>
+                      <p className={styles.dateHint}>
+                        {renewals[candidate.loanId].recordedAmount
+                          ? <>Original net release after deductions: {money(candidate.recordedNetReleaseMinor ?? null, currency)}. Editable for this scenario.</>
+                          : 'Recorded net release unavailable. Enter the proposed cash payout manually.'}
+                        {' '}{renewals[candidate.loanId].plannedDate > selected ? 'After this cutoff: excluded from projected cash.' : 'On or before this cutoff: included in projected cash.'}</p>
                     </div>
                   ) : null}
                 </article>
@@ -515,8 +533,8 @@ export function TreasuryForecastWorkspace() {
           </Card>
 
           <Card title="Renewal cash by selected cutoff" description="Manual estimate · Loan records do not link renewals to earlier loans, so historical take-up and timing are unavailable.">
-            <p>Count possible renewals through {dateLabel(selected)} in Manila. Include selected proposals in this count. Each replaces one estimate with its entered payout. Selected proposals always count if due by cutoff.</p>
-            <p>Exclude approved releases and expenses already listed. Enter cash leaving Treasury after deductions for every payout. Remove repayments settled without cash from dues below before collection rates apply.</p>
+            <p>Count possible renewals through {dateLabel(selected)} in Manila. Include selected proposals in this count. Each replaces one estimate with its proposed payout. Selected proposals always count if due by cutoff.</p>
+            <p>Exclude approved releases and expenses already listed. Proposals use the original net release when available. Override it only for a different cash payout. Remove repayments settled without cash from dues below before collection rates apply.</p>
             <div className={styles.fieldGrid}>
               {(Object.keys(demandFields) as Array<keyof typeof demandFields>).map(key => (
                 <Input key={key} id={'demand-' + key} label={demandFields[key]} type="number" min="0" step={key === 'count' ? '1' : '0.01'} value={demand[key]} onChange={event => {

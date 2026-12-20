@@ -110,6 +110,7 @@
     }
 
     .ui-pagination__control {
-        flex: 0 0 2rem;
+        flex: 0 0 44px;
+        min-height: 44px;
     }
 }

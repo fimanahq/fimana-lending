@@ -72,6 +72,7 @@ export interface RenewalCandidate {
   loanStatus: 'active' | 'completed'
   maturityDate: string
   completedAt: string | null
+  recordedNetReleaseMinor?: number | null
   currentOutstandingMinor: number
   borrowerId: string
   borrowerNumber: string
@@ -116,5 +117,5 @@ export interface TreasuryCutoffPreviewInput extends ForecastAssumptions {
   currency: string
   plannedMovements: Array<{ direction: 'inflow' | 'expense'; amountMinor: number; plannedDate: string; description: string }>
   approvedDisbursements: Array<{ loanId: string; plannedDate: string }>
-  renewals: Array<{ sourceLoanId: string; amountMinor: number; plannedDate: string }>
+  renewals: Array<{ sourceLoanId: string; useRecordedNet?: boolean; amountMinor: number; plannedDate: string }>
 }

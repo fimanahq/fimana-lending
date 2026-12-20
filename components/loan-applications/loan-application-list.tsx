@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { formatCurrency, formatDate, formatPaymentDay } from '@/lib/format'
 import { formatLoanApplicationStatus, getStatusClassName } from '@/lib/status'
 import type { LoanApplicationStatus, LoanApplication } from '@/lib/types/lending'
@@ -50,7 +50,9 @@ export function LoanApplicationList() {
   const [deleting, setDeleting] = useState(false)
   const [loading, setLoading] = useState(true)
 
+  const loadVersion = useRef(0)
   const loadApplications = useCallback(async () => {
+    const version = ++loadVersion.current
     setError('')
     setLoading(true)
 
@@ -62,13 +64,15 @@ export function LoanApplicationList() {
         itemsPerPage: PAGE_SIZE,
       })
 
+      if (version !== loadVersion.current) return
       setApplications(response.items)
       setTotalApplications(response.total)
       setTotalPages(Math.max(response.totalPages, 1))
     } catch (caughtError) {
+      if (version !== loadVersion.current) return
       setError(caughtError instanceof Error ? caughtError.message : 'Unable to load loan applications')
     } finally {
-      setLoading(false)
+      if (version === loadVersion.current) setLoading(false)
     }
   }, [activeStatus, searchQuery, page])
 
@@ -81,6 +85,7 @@ export function LoanApplicationList() {
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, applicationId: string) => {
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openApplication(applicationId)
@@ -155,7 +160,7 @@ export function LoanApplicationList() {
       ) : null}
 
       {loading ? (
-        <LoadingState title="Loading applications" description="Fetching the latest application-stage records." skeletonOnly />
+        <LoadingState title="Loading applications" variant="table" />
       ) : null}
 
       {!loading && !error && applications.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DashboardMonthlyProfitDetailDialog, DashboardMonthlyProfitTable } from '@/components/dashboard/dashboard-monthly-profit-details'
-import { DashboardProfitByMonthChartLoader } from '@/components/dashboard/dashboard-profit-by-month-chart-loader'
+import { DashboardProfitByMonthChart } from '@/components/dashboard/dashboard-profit-by-month-chart'
 import { StatInfoDisclosure } from '@/components/dashboard/dashboard-stat-info'
 import { Select } from '@/components/shared'
 import { formatCurrency } from '@/lib/format'
@@ -275,7 +275,7 @@ export function DashboardProfitGrowth({
             </div>
 
             {activeData.hasCollectedProfit || activeData.hasInterestDue ? (
-              <DashboardProfitByMonthChartLoader
+              <DashboardProfitByMonthChart
                 averageMonthlyProfitMinor={activeData.averageMonthlyProfitMinor}
                 currency={currency}
                 rows={activeData.rows}

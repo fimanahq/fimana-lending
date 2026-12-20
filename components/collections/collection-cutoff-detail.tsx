@@ -68,6 +68,7 @@ function CutoffLoansTable({
     <TableShell
       label={`Loans and borrowers in cutoff on ${formatDate(cutoff.cutoffDate)}`}
       title="Borrowers & loans"
+      aria-busy={isRefreshing}
     >
       <DataTable>
         <thead>
@@ -176,13 +177,14 @@ export function CollectionCutoffDetail({
         </div>
 
         <div className={styles.detailBalance}>
-          <span>Remaining to collect</span>
+          <span>
+            Remaining to collect
+            {isRefreshing ? <> <LoadingIndicator label="Refreshing cutoff data…" /></> : null}
+          </span>
           <strong>{formatMinorCurrency(cutoff.remainingMinor, currency)}</strong>
           <p>{formatMinorCurrency(cutoff.totalCollectedMinor, currency)} collected</p>
         </div>
       </header>
-
-      {isRefreshing ? <LoadingIndicator label="Refreshing cutoff data…" /> : null}
 
       <CutoffLedger cutoff={cutoff} currency={currency} />
 

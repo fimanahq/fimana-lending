@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeftRight, HandCoins, ListChecks, PlusCircle, RefreshCw, RotateCcw, Save, Scale, SlidersHorizontal, SquarePen, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   Badge,
   Button,
@@ -358,12 +358,16 @@ export function TreasuryWorkspace() {
     ? 'Start date cannot be after the end date.'
     : ''
 
+  const loadVersion = useRef(0)
   const loadTreasuryData = useCallback(async () => {
+    const version = ++loadVersion.current
     const nextTreasury = await getTreasury()
+    if (version !== loadVersion.current) return
     const movementResult = nextTreasury.isConfigured && nextTreasury.account && !movementDateRangeError
       ? await getTreasuryMovements(movementPage, 25, movementFilters)
       : { items: [], total: 0, totalPages: 0 }
 
+    if (version !== loadVersion.current) return
     setTreasury(nextTreasury)
     setMovements(movementResult.items)
     setMovementTotal(movementResult.total)
@@ -401,6 +405,7 @@ export function TreasuryWorkspace() {
 
     return () => {
       cancelled = true
+      loadVersion.current += 1
     }
   }, [loadTreasuryData, reloadToken])
 
@@ -706,15 +711,16 @@ export function TreasuryWorkspace() {
     setPostInterestOpen(false)
   }
 
-  if (loading) {
+  const hasAccount = Boolean(treasury?.isConfigured && treasury.account && treasury.capitalSummary)
+  if (loading && !hasAccount) {
     return (
       <PageContainer className="stack">
-        <LoadingState title="Loading Treasury" description="Fetching the lending fund account." skeletonOnly />
+        <LoadingState title="Loading Treasury" description="Fetching the lending fund account." />
       </PageContainer>
     )
   }
 
-  if (loadError) {
+  if (loadError && !hasAccount) {
     return (
       <PageContainer className="stack">
         <ErrorState
@@ -749,7 +755,9 @@ export function TreasuryWorkspace() {
         <section className={styles.bankTile} aria-label="Treasury fund account">
           <div className={styles.bankTileContent}>
             <div>
-              <span className={styles.balanceLabel}>Available balance</span>
+              <span className={styles.balanceLabel}>
+                Available balance{loadError ? ' (last loaded)' : ''}
+              </span>
               <strong className={styles.balanceValue}>{formatCurrency(account.balance, account.currency)}</strong>
             </div>
 
@@ -773,34 +781,42 @@ export function TreasuryWorkspace() {
             <Button
               className={`${styles.bankActionButton} ${styles.bankActionEdit} ${styles.iconButton}`}
               onClick={openEditAccount}
+              disabled={loading || Boolean(loadError)}
               aria-label="Edit account"
               title="Edit account"
             >
               <SquarePen aria-hidden="true" size={16} />
+              <span className={styles.bankActionLabel}>Edit account</span>
             </Button>
             <Button
               className={`${styles.bankActionButton} ${styles.bankActionInterest} ${styles.iconButton}`}
               onClick={openPostInterest}
+              disabled={loading || Boolean(loadError)}
               aria-label="Post interest"
               title="Post interest"
             >
               <HandCoins aria-hidden="true" size={16} />
+              <span className={styles.bankActionLabel}>Post interest</span>
             </Button>
             <Button
               className={`${styles.bankActionButton} ${styles.bankActionCapital} ${styles.iconButton}`}
               onClick={openCapitalMovement}
+              disabled={loading || Boolean(loadError)}
               aria-label="Treasury movement"
               title="Deposit capital, withdraw capital, or post a business expense"
             >
               <ArrowLeftRight aria-hidden="true" size={16} />
+              <span className={styles.bankActionLabel}>Treasury movement</span>
             </Button>
             <Button
               className={`${styles.bankActionButton} ${styles.bankActionAdjustment} ${styles.iconButton}`}
               onClick={openAdjustment}
+              disabled={loading || Boolean(loadError)}
               aria-label="Reconciliation adjustment"
               title="Reconciliation adjustment"
             >
               <Scale aria-hidden="true" size={16} />
+              <span className={styles.bankActionLabel}>Reconciliation adjustment</span>
             </Button>
             <ProtectedLink
               href="/treasury/historical-excess"
@@ -809,6 +825,7 @@ export function TreasuryWorkspace() {
               title="Historical excess review"
             >
               <ListChecks aria-hidden="true" size={16} />
+              <span className={styles.bankActionLabel}>Historical excess review</span>
             </ProtectedLink>
           </div>
 
@@ -973,7 +990,15 @@ export function TreasuryWorkspace() {
             </Card>
           ) : null}
 
-          {movements.length === 0 ? (
+          {loading ? (
+            <LoadingState title="Loading transactions" variant="table" />
+          ) : loadError ? (
+            <ErrorState
+              title="Unable to refresh Treasury"
+              description={loadError}
+              action={<Button variant="secondary" onClick={() => setReloadToken((current) => current + 1)}>Retry</Button>}
+            />
+          ) : movements.length === 0 ? (
             <EmptyState
               title={movementDateRangeError
                 ? 'Check your date range'
@@ -1080,7 +1105,7 @@ export function TreasuryWorkspace() {
             </TableShell>
           )}
 
-          {movementTotal > 0 ? (
+          {!loading && !loadError && movementTotal > 0 ? (
             <Pagination
               page={movementPage}
               totalPages={movementTotalPages}

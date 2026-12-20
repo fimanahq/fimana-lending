@@ -216,6 +216,8 @@ export function DashboardShell({
   const [isNavCollapsed, setIsNavCollapsed] = useState(true)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false)
+  const openNavigationRef = useRef<HTMLButtonElement>(null)
+  const closeNavigationRef = useRef<HTMLButtonElement>(null)
   const accountMenuRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -234,6 +236,23 @@ export function DashboardShell({
   }, [pathname])
 
   useEffect(() => {
+    if (!isSidebarOpen) return
+
+    const trigger = openNavigationRef.current
+    const desktop = window.matchMedia('(min-width: 981px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsSidebarOpen(false)
+    }
+    closeNavigationRef.current?.focus()
+    desktop.addEventListener('change', closeOnDesktop)
+
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      if (!desktop.matches) trigger?.focus({ preventScroll: true })
+    }
+  }, [isSidebarOpen])
+
+  useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
       if (!accountMenuRef.current?.contains(event.target as Node)) {
         setIsAccountMenuOpen(false)
@@ -242,6 +261,7 @@ export function DashboardShell({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        setIsSidebarOpen(false)
         setIsAccountMenuOpen(false)
       }
     }
@@ -311,7 +331,7 @@ export function DashboardShell({
         onClick={() => setIsSidebarOpen(false)}
       />
 
-      <aside className={dashboardClass('dashboard-shell__sidebar')} aria-label="Application navigation">
+      <aside id="workspace-navigation" className={dashboardClass('dashboard-shell__sidebar')} aria-label="Application navigation">
         <div className={dashboardClass('dashboard-shell__sidebarHeader')}>
           <div className={dashboardClass('dashboard-shell__sidebarBrandGroup')}>
             <Link
@@ -339,6 +359,7 @@ export function DashboardShell({
             <button
               className={dashboardClass('dashboard-shell__sidebarClose')}
               type="button"
+              ref={closeNavigationRef}
               aria-label="Close navigation"
               onClick={() => setIsSidebarOpen(false)}
             >
@@ -354,6 +375,8 @@ export function DashboardShell({
               href={item.href}
               prefetch={false}
               className={dashboardClass('dashboard-shell__navLink', isRouteActive(pathname, item) && 'active')}
+              aria-label={item.label}
+              onClick={() => setIsSidebarOpen(false)}
               aria-current={isRouteActive(pathname, item) ? 'page' : undefined}
               title={item.label}
             >
@@ -366,12 +389,14 @@ export function DashboardShell({
         </nav>
       </aside>
 
-      <div className={dashboardClass('dashboard-shell__workspace')}>
+      <div className={dashboardClass('dashboard-shell__workspace')} inert={isSidebarOpen}>
         <header className={dashboardClass('dashboard-shell__topbar')}>
           <div className={dashboardClass('dashboard-shell__pageHeading')}>
             <button
               className={dashboardClass('dashboard-shell__menuButton')}
               type="button"
+              ref={openNavigationRef}
+              aria-controls="workspace-navigation"
               aria-label="Open navigation"
               aria-expanded={isSidebarOpen}
               onClick={() => setIsSidebarOpen(true)}

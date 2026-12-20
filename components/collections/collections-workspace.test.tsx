@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CollectionsSummary, DashboardCutoffReceivable } from '@/lib/types/lending'
 import { CollectionCutoffDetail } from './collection-cutoff-detail'
 import { CollectionsWorkspace } from './collections-workspace'
+import { CutoffReceivablesTable } from './cutoff-receivables-table'
 
 const push = vi.fn()
 const replace = vi.fn()
@@ -145,6 +146,8 @@ describe('CollectionsWorkspace', () => {
 
     rerender(<CollectionsWorkspace data={null} error="Backend unavailable" initialSection="current-upcoming" />)
     expect(screen.getByRole('alert')).toHaveTextContent('Backend unavailable')
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(refresh).toHaveBeenCalledOnce()
   })
 
   it('paginates cutoff rows with the shared Loans-page pagination', () => {
@@ -170,6 +173,83 @@ describe('CollectionsWorkspace', () => {
       />,
     )
     expect(screen.getByText('Jul 21, 2026')).toBeInTheDocument()
+  })
+
+  it('keeps numbered cutoff rows and controls stable while paging', () => {
+    const data = collectionsData()
+    const onPageChange = vi.fn()
+    const props = {
+      currency: data.currency,
+      emptyTitle: 'No cutoffs',
+      emptyDescription: 'None',
+      page: 1,
+      pagination: { page: 1, limit: 20, total: 21, totalPages: 2 },
+      onPageChange,
+      receivables: data.receivableByCutoff,
+      title: 'Current & Upcoming',
+    }
+    const { rerender } = render(<CutoffReceivablesTable {...props} loading />)
+
+    expect(screen.getByRole('region', { name: 'Current & Upcoming' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('Jun 30, 2026')).toBeInTheDocument()
+    expect(screen.queryByText('Loading page…')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Go to next page' })).toBeDisabled()
+
+    rerender(<CutoffReceivablesTable {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Go to next page' }))
+    expect(onPageChange).toHaveBeenCalledWith(2)
+  })
+
+  it('keeps closed cutoff cursor controls stable while paging', () => {
+    const data = collectionsData('closed')
+    const onCursorPageChange = vi.fn()
+    const props = {
+      currency: data.currency,
+      cursorPagination: { hasOlder: true, hasNewer: false, olderCursor: 'older-page', newerCursor: null },
+      emptyTitle: 'No cutoffs',
+      emptyDescription: 'None',
+      page: 1,
+      pagination: { page: 1, limit: 20 },
+      onPageChange: vi.fn(),
+      onCursorPageChange,
+      receivables: data.receivableByCutoff,
+      title: 'Closed cutoffs',
+    }
+    const { rerender } = render(<CutoffReceivablesTable {...props} loading />)
+
+    expect(screen.getByRole('region', { name: 'Closed cutoffs' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByText('May 15, 2026')).toBeInTheDocument()
+    expect(screen.queryByText('Loading cutoffs…')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+    rerender(<CutoffReceivablesTable {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(onCursorPageChange).toHaveBeenCalledWith('older', 'older-page')
+  })
+
+  it('navigates closed cutoff pages with the cursor and renders the new rows', () => {
+    const data = collectionsData('closed')
+    const cursorPagination = { hasOlder: true, hasNewer: false, olderCursor: 'older-page', newerCursor: null }
+    const { rerender } = render(
+      <CollectionsWorkspace data={{ ...data, cursorPagination }} initialSection="closed" />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(replace).toHaveBeenCalledWith(
+      '/collections?section=closed&cursor=older-page&direction=older&page=2',
+      { scroll: false },
+    )
+
+    rerender(
+      <CollectionsWorkspace
+        data={{ ...data, receivableByCutoff: [cutoff('2026-05-01', 'paid')], pagination: { ...data.pagination, page: 2 }, cursorPagination: { hasOlder: false, hasNewer: true, olderCursor: null, newerCursor: 'newer-page' } }}
+        initialCursor="older-page"
+        initialPage={2}
+        initialSection="closed"
+      />,
+    )
+    expect(screen.getByText('May 1, 2026')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled()
   })
 
   it('posts payments from the detail page and disables paid loans', () => {

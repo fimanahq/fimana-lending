@@ -12,6 +12,7 @@ export interface PaginationProps {
   totalItems?: number
   itemLabel?: string
   loading?: boolean
+  showLoadingIndicator?: boolean
   className?: string
   getPageHref?: (page: number) => string
   onPageChange?: (page: number) => void
@@ -37,6 +38,7 @@ export function Pagination({
   totalItems,
   itemLabel = 'items',
   loading = false,
+  showLoadingIndicator = true,
 }: PaginationProps) {
   const safeTotalPages = Math.max(totalPages, 1)
   const currentPage = clampPage(page, safeTotalPages)
@@ -106,7 +108,7 @@ export function Pagination({
       aria-label="Pagination"
     >
       <div className={styles['ui-pagination__summary']}>
-        {loading ? <LoadingIndicator label="Loading page…" /> : null}
+        {loading && showLoadingIndicator ? <LoadingIndicator label="Loading page…" /> : null}
         <span>
           Page <strong>{currentPage}</strong> of <strong>{safeTotalPages}</strong>
         </span>

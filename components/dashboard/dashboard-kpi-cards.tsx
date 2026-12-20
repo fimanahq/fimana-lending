@@ -5,6 +5,7 @@ import { formatCurrency, formatDate } from '@/lib/format'
 import type { DashboardKpis } from '@/lib/types/lending'
 import { ProtectedLink as Link } from '@/components/shared'
 import { classNames } from '@/utils/class-names'
+import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { StatInfoDisclosure } from './dashboard-stat-info'
 import dashboardStyles from './dashboard.module.css'
 import { getDashboardClass } from './dashboard-styles'
@@ -38,7 +39,7 @@ function StatBreakdown({
   )
 }
 
-export function DashboardKpiCards({ summary, pendingReviewCount }: { summary: DashboardKpis; pendingReviewCount: ReactNode }) {
+export function DashboardKpiCards({ summary, pendingReviewCount, refreshing = false }: { summary: DashboardKpis; pendingReviewCount: ReactNode; refreshing?: boolean }) {
   const dashboardCurrency = summary.currency
   const capitalLossesMinor = summary.writtenOffPrincipalMinor + summary.principalWriteOffLossMinor
 
@@ -65,7 +66,10 @@ export function DashboardKpiCards({ summary, pendingReviewCount }: { summary: Da
 
       <section className={dashboardClass('dashboard-overview__kpiGrid')}>
         <article className={dashboardClass('dashboard-overview__statCard', 'dashboard-overview__statCard--warm', 'dashboard-overview__statCard--hasInfo', 'dashboard-overview__statCard--capitalBasis')}>
-          <span className={dashboardClass('dashboard-overview__statLabel')}>Current capital basis</span>
+          <span className={dashboardClass('dashboard-overview__statLabel')}>
+            Current capital basis
+            {refreshing ? <> · <DashboardLoadingPlaceholder label="Refreshing" /></> : null}
+          </span>
           <strong className={dashboardClass('dashboard-overview__statValue')}>
             {formatMinorCurrency(summary.currentCapitalBasisMinor, dashboardCurrency)}
           </strong>
