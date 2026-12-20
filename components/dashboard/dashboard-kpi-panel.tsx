@@ -26,10 +26,7 @@ function useCachedKpis() {
 export function DashboardKpiFallback() {
   const { cached } = useCachedKpis()
   return cached ? (
-    <>
-      <DashboardKpiCards summary={cached} pendingReviewCount={<DashboardLoadingPlaceholder label="Loading pending reviews" />} />
-      <p className={dashboardClass('dashboard-overview__refreshStatus')}><DashboardLoadingPlaceholder label="Refreshing dashboard figures" /></p>
-    </>
+    <DashboardKpiCards summary={cached} refreshing pendingReviewCount={<DashboardLoadingPlaceholder label="Loading pending reviews" inline />} />
   ) : (
     <>
       <LoadingAnnouncement message="Loading dashboard" />

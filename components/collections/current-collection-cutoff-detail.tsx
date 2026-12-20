@@ -49,13 +49,14 @@ export function CurrentCollectionCutoffDetail({
         </div>
 
         <div className={styles.detailBalance}>
-          <span>Remaining to collect</span>
+          <span>
+            Remaining to collect
+            {isRefreshing ? <> <LoadingIndicator label="Refreshing cutoff data…" /></> : null}
+          </span>
           <strong>{formatMinorCurrency(data.totalToCollectMinor, data.currency)}</strong>
           <p>Current due and carried overdue</p>
         </div>
       </header>
-
-      {isRefreshing ? <LoadingIndicator label="Refreshing cutoff data…" /> : null}
 
       <section className={`${styles.detailLedger} ${styles.currentLedger}`} aria-label="Current collection totals">
         {metrics.map((metric) => (
@@ -71,7 +72,7 @@ export function CurrentCollectionCutoffDetail({
         <EmptyState title="Nothing to collect in this cutoff" description="Current and overdue loan balances will appear here." />
       ) : (
         <div className={styles.paginatedTable}>
-          <TableShell label="Borrowers and loans in the current collection cutoff" title="Borrowers & loans" aria-busy={loading}>
+          <TableShell label="Borrowers and loans in the current collection cutoff" title="Borrowers & loans" aria-busy={loading || isRefreshing}>
             <DataTable>
               <thead>
                 <tr>
@@ -116,7 +117,7 @@ export function CurrentCollectionCutoffDetail({
                           className="button-ghost table-action-icon"
                           aria-label={`Post payment for ${loan.borrowerDisplayName} ${loan.loanNumber}`}
                           title={canPostPayment ? 'Post payment' : 'Payment unavailable'}
-                          disabled={isRefreshing || !canPostPayment}
+                          disabled={loading || isRefreshing || !canPostPayment}
                           onClick={() => setSelectedLoanId(loan.loanId)}
                         >
                           <PaymentIcon />
@@ -134,6 +135,7 @@ export function CurrentCollectionCutoffDetail({
             totalItems={data.pagination.total}
             itemLabel="loans"
             loading={loading}
+            showLoadingIndicator={false}
             onPageChange={onPageChange}
           />
         </div>

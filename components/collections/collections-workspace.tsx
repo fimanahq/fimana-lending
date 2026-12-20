@@ -25,6 +25,7 @@ import { type CollectionSection } from './collections-data'
 import { CurrentCollectionCutoffDetail } from './current-collection-cutoff-detail'
 import { CollectionsSummaryCards } from './collections-summary-cards'
 import { useCollectionsSectionCounts } from './collections-overview-context'
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { CutoffReceivablesTable } from './cutoff-receivables-table'
 import styles from './collections.module.css'
 
@@ -87,6 +88,7 @@ function DefaultedLoansTable({
         totalItems={pagination.total}
         itemLabel="defaulted loans"
         loading={loading}
+        showLoadingIndicator={false}
         onPageChange={onPageChange}
       />
     </div>
@@ -276,6 +278,7 @@ export function CollectionsWorkspace({
 
   return (
     <>
+      {isPagePending ? <LoadingAnnouncement message="Loading collections page" /> : null}
       {showSummaryCards && data && 'summary' in data ? <CollectionsSummaryCards data={data} /> : null}
       <Tabs label="Collection sections" items={tabs} loading={isSectionPending} value={activeSection} onValueChange={handleSectionChange} />
     </>

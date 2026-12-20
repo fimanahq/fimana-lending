@@ -154,7 +154,11 @@ export interface LoanPaymentDialogProps {
   open: boolean
 }
 
-export function LoanPaymentDialog({
+export function LoanPaymentDialog(props: LoanPaymentDialogProps) {
+  return props.open ? <LoanPaymentDialogContent key={props.loanId} {...props} /> : null
+}
+
+function LoanPaymentDialogContent({
   loanId,
   onClose,
   onPaymentPosted,
@@ -162,7 +166,7 @@ export function LoanPaymentDialog({
 }: LoanPaymentDialogProps) {
   const { dismiss, loading: showLoading, update } = useToast()
   const [detail, setDetail] = useState<LoanPaymentDetail | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(loanId))
   const [detailError, setDetailError] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -216,31 +220,11 @@ export function LoanPaymentDialog({
   }, [loanId])
 
   useEffect(() => {
-    if (!open) {
-      loadRequestRef.current += 1
-      submitLockRef.current = false
-      setDetail(null)
-      setLoading(false)
-      return
-    }
-
     void loadDetail()
     return () => {
       loadRequestRef.current += 1
     }
-  }, [loadDetail, open])
-
-  useEffect(() => {
-    if (!open) {
-      setPaymentDate(todayDateValue())
-      setAmount('')
-      setMethod('cash')
-      setReferenceNo('')
-      setNotes('')
-      setConfirmExcessProfit(false)
-      setSubmitError('')
-    }
-  }, [open])
+  }, [loadDetail])
 
   const handleSubmit = async () => {
     if (submitLockRef.current) {

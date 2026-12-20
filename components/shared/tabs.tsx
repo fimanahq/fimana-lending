@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { LoadingIndicator } from './display'
+import { useId, useState, type KeyboardEvent } from 'react'
+import { LoadingAnnouncement } from './loading-announcement'
 import { classNames } from '@/utils/class-names'
 import styles from './tabs.module.css'
 
@@ -31,14 +31,28 @@ export function Tabs({
   onValueChange,
   value,
 }: TabsProps) {
+  const id = useId()
   const firstEnabledValue = items.find((item) => !item.disabled)?.value || items[0]?.value || ''
   const [internalValue, setInternalValue] = useState(defaultValue || firstEnabledValue)
   const selectedValue = value ?? internalValue
   const selectedItem = items.find((item) => item.value === selectedValue) || items.find((item) => !item.disabled)
 
   const handleSelect = (nextValue: string) => {
+    if (loading || nextValue === selectedItem?.value) return
     setInternalValue(nextValue)
     onValueChange?.(nextValue)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+
+    event.preventDefault()
+    const tabs = Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'))
+    const index = tabs.indexOf(event.currentTarget)
+    const offset = event.key === 'ArrowLeft' ? -1 : 1
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + offset + tabs.length) % tabs.length
+    tabs[next]?.focus()
   }
 
   return (
@@ -46,8 +60,8 @@ export function Tabs({
       <div className={styles.list} role="tablist" aria-label={label}>
         {items.map((item) => {
           const isSelected = item.value === selectedItem?.value
-          const tabId = `tab-${item.value}`
-          const panelId = `tab-panel-${item.value}`
+          const tabId = `${id}-tab-${item.value}`
+          const panelId = `${id}-tab-panel-${item.value}`
 
           return (
             <button
@@ -58,7 +72,10 @@ export function Tabs({
               role="tab"
               aria-controls={panelId}
               aria-selected={isSelected}
-              disabled={item.disabled || loading}
+              tabIndex={isSelected ? 0 : -1}
+              disabled={item.disabled}
+              aria-disabled={loading || undefined}
+              onKeyDown={handleKeyDown}
               onClick={() => handleSelect(item.value)}
             >
               {item.label}
@@ -67,14 +84,14 @@ export function Tabs({
         })}
       </div>
 
-      {loading ? <div className={styles.loading}><LoadingIndicator label="Loading tab…" /></div> : null}
+      {loading ? <LoadingAnnouncement message="Loading tab…" /> : null}
 
       {selectedItem ? (
         <div
-          id={`tab-panel-${selectedItem.value}`}
+          id={`${id}-tab-panel-${selectedItem.value}`}
           className={styles.panel}
           role="tabpanel"
-          aria-labelledby={`tab-${selectedItem.value}`}
+          aria-labelledby={`${id}-tab-${selectedItem.value}`}
           aria-busy={loading}
         >
           {selectedItem.content}

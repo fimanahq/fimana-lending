@@ -263,7 +263,6 @@ export function WorkspaceSettingsForm() {
         <LoadingState
           title="Loading settings"
           description="Fetching your workspace preferences and current capital baseline."
-          skeletonOnly
         />
       </PageContainer>
     )

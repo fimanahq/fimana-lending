@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { DashboardProfitByMonthChartLoader } from '@/components/dashboard/dashboard-profit-by-month-chart-loader'
+import { DashboardProfitByMonthChart } from '@/components/dashboard/dashboard-profit-by-month-chart'
 import { StatInfoDisclosure } from '@/components/dashboard/dashboard-stat-info'
 import {
   buildDashboardMonthlyReceivablesData,
@@ -149,7 +149,7 @@ export function DashboardMonthlyReceivables({
           </div>
 
           {activeData.hasReceivables ? (
-            <DashboardProfitByMonthChartLoader
+            <DashboardProfitByMonthChart
               currency={currency}
               rows={activeData.rows}
               variant="receivables"
