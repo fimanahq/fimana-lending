@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { classNames } from '@/utils/class-names'
-import { LoadingIndicator, Skeleton } from './display'
+import { Skeleton } from './display'
 import { LoadingAnnouncement } from './loading-announcement'
 
 type HeadingLevel = 'h1' | 'h2' | 'h3'
@@ -106,7 +106,7 @@ export function EmptyState({ action, className, description, title }: StateProps
   )
 }
 
-export function LoadingState({ className, description, title, variant = 'section' }: LoadingStateProps) {
+export function LoadingState({ className, title, variant = 'section' }: LoadingStateProps) {
   if (variant === 'table') {
     return (
       <>
@@ -121,9 +121,12 @@ export function LoadingState({ className, description, title, variant = 'section
   }
 
   return (
-    <div className={classNames('ui-section-loading', className)}>
-      <LoadingIndicator label={title} showLabel aria-label={description ? `${title}. ${description}` : title} />
-    </div>
+    <>
+      <LoadingAnnouncement message={title} />
+      <div className={classNames('ui-section-loading', className)} aria-hidden="true">
+        <Skeleton lines={4} />
+      </div>
+    </>
   )
 }
 

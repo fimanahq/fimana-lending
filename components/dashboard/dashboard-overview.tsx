@@ -6,8 +6,6 @@ import type { DashboardOverviewData, DashboardProgressSegment } from '@/componen
 import { Badge, ProtectedLink as Link } from '@/components/shared'
 import { classNames } from '@/utils/class-names'
 import { DashboardPortfolioChart } from './dashboard-portfolio-chart'
-import { DashboardMonthlyReceivables } from './dashboard-monthly-receivables'
-import { DashboardProfitGrowth } from './dashboard-profit-growth'
 import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { StatInfoDisclosure } from './dashboard-stat-info'
 import dashboardStyles from './dashboard.module.css'
@@ -688,10 +686,6 @@ export function DashboardOverview({
     activeLoanBalanceSegments,
     capitalPositionSegments,
     interestOutlookSegments,
-    profitGrowth,
-    monthlyReceivables,
-    profitGrowthYearOptions,
-    currentYear,
     partialFailureNotice,
   } = data
   const dashboardCurrency = summary.currency
@@ -724,20 +718,6 @@ export function DashboardOverview({
           summary={summary}
         />
       </div>
-
-      <DashboardProfitGrowth
-        currentYear={currentYear}
-        data={profitGrowth}
-        fallbackCurrency={dashboardCurrency}
-        yearOptions={profitGrowthYearOptions}
-      />
-
-      <DashboardMonthlyReceivables
-        currentYear={currentYear}
-        data={monthlyReceivables}
-        fallbackCurrency={dashboardCurrency}
-        yearOptions={profitGrowthYearOptions}
-      />
 
       <section className="grid two">
         {hasCapitalLosses ? (

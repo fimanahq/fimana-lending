@@ -1,5 +1,6 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Card, DataTable, Dialog, EmptyState, ErrorBanner, Input, LoadingState, Select, TableShell, useToast } from '@/components/shared'
 import { formatCurrency, formatDate } from '@/lib/format'
@@ -243,7 +244,8 @@ function LoanAdjustmentDialogContent({
       className={styles.dialog}
     >
       <div className="stack">
-        {loading ? (
+        {loading && loan ? <LoadingAnnouncement message="Refreshing loan details" /> : null}
+        {loading && !loan ? (
           <LoadingState title="Loading loan adjustment detail" description="Fetching the latest loan balances and schedule." />
         ) : null}
 

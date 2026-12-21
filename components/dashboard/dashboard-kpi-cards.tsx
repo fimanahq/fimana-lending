@@ -68,7 +68,7 @@ export function DashboardKpiCards({ summary, pendingReviewCount, refreshing = fa
         <article className={dashboardClass('dashboard-overview__statCard', 'dashboard-overview__statCard--warm', 'dashboard-overview__statCard--hasInfo', 'dashboard-overview__statCard--capitalBasis')}>
           <span className={dashboardClass('dashboard-overview__statLabel')}>
             Current capital basis
-            {refreshing ? <> · <DashboardLoadingPlaceholder label="Refreshing" /></> : null}
+            {refreshing ? <DashboardLoadingPlaceholder label="Refreshing dashboard" inline /> : null}
           </span>
           <strong className={dashboardClass('dashboard-overview__statValue')}>
             {formatMinorCurrency(summary.currentCapitalBasisMinor, dashboardCurrency)}

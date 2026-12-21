@@ -28,7 +28,6 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
 
 export interface LoadingIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   label: string
-  showLabel?: boolean
 }
 
 export interface ErrorBannerProps extends HTMLAttributes<HTMLDivElement> {
@@ -224,10 +223,10 @@ export function Skeleton({ className, lines = 1, ...props }: SkeletonProps) {
   )
 }
 
-export function LoadingIndicator({ className, label, showLabel = false, ...props }: LoadingIndicatorProps) {
+export function LoadingIndicator({ className, label, ...props }: LoadingIndicatorProps) {
   return (
     <span className={classNames('ui-loading-indicator', className)} role="status" aria-live="polite" {...props}>
-      <span className={showLabel ? undefined : 'ui-sr-only'}>{label}</span>
+      <span className="ui-sr-only">{label}</span>
     </span>
   )
 }

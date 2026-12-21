@@ -1,10 +1,11 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { LoanPaymentDialog } from '@/components/payments'
-import { DataTable, ErrorState, LoadingIndicator, PageContainer, ProtectedLink as Link, TableShell } from '@/components/shared'
+import { DataTable, ErrorState, PageContainer, ProtectedLink as Link, TableShell } from '@/components/shared'
 import { PaymentIcon } from '@/components/shared/table-icons'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { buildLoanDetailPath } from '@/lib/loan-navigation'
@@ -179,7 +180,7 @@ export function CollectionCutoffDetail({
         <div className={styles.detailBalance}>
           <span>
             Remaining to collect
-            {isRefreshing ? <> <LoadingIndicator label="Refreshing cutoff data…" /></> : null}
+            {isRefreshing ? <LoadingAnnouncement message="Refreshing cutoff data" /> : null}
           </span>
           <strong>{formatMinorCurrency(cutoff.remainingMinor, currency)}</strong>
           <p>{formatMinorCurrency(cutoff.totalCollectedMinor, currency)} collected</p>

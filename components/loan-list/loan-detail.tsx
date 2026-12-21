@@ -1,5 +1,6 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, X } from 'lucide-react'
 import { EditIcon, DeleteIcon, PenaltyIcon } from '@/components/shared/table-icons'
@@ -253,11 +254,11 @@ export function LoanDetail({ loanId, backNavigation }: LoanDetailProps) {
     void loadLoan()
   }, [loanId])
 
-  if (loading) {
+  if (loading && loan?.id !== loanId) {
     return <LoadingState title="Loading loan" description="Fetching the loan record." />
   }
 
-  if (error && !loan) {
+  if (error && loan?.id !== loanId) {
     return (
       <ErrorState
         title="Unable to load loan"
@@ -267,7 +268,7 @@ export function LoanDetail({ loanId, backNavigation }: LoanDetailProps) {
     )
   }
 
-  if (!loan) {
+  if (loan?.id !== loanId) {
     return (
       <EmptyState
         title="Loan not found"
@@ -696,6 +697,7 @@ export function LoanDetail({ loanId, backNavigation }: LoanDetailProps) {
 
   return (
     <div className="stack">
+      {loading ? <LoadingAnnouncement message="Refreshing loan details" /> : null}
       <div className="inline-actions">
         <Button variant="secondary" onClick={() => setPaymentDialogOpen(true)} disabled={!canPostPayment}>Post payment</Button>
         <Button variant="secondary" onClick={() => setAdjustmentDialogOpen(true)} disabled={!canOpenLoanAdjustment}>Loan adjustment</Button>

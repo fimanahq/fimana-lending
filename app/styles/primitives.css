@@ -367,10 +367,8 @@ a:where(
 
 .ui-section-loading {
   display: grid;
-  place-items: center;
-  min-height: 10rem;
+  align-content: center;
   padding: 1.25rem;
-  color: var(--muted-strong);
   animation: reveal-loading 120ms ease 150ms backwards;
 }
 
@@ -391,10 +389,6 @@ a:where(
   border-right-color: transparent;
   border-radius: 50%;
   animation: loading-spin 800ms linear infinite;
-}
-
-.ui-section-loading .ui-loading-indicator::before {
-  color: var(--accent-strong);
 }
 
 .ui-table-loading {

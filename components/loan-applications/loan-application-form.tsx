@@ -566,7 +566,7 @@ export function LoanApplicationForm({
           <SearchableSelect
             id={`${mode}ApplicationBorrower`}
             label={loanApplicationLabels.borrower}
-            placeholder={loadingBorrowers ? 'Loading borrowers…' : 'Select borrower'}
+            placeholder="Select borrower"
             options={borrowerOptions}
             value={form.borrowerId}
             loading={loadingBorrowers}

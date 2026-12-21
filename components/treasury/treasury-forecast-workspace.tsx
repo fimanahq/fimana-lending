@@ -1,5 +1,6 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, Checkbox, EmptyState, ErrorBanner, Input, LoadingState, PageContainer, ProtectedLink, Select } from '@/components/shared'
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/format'
@@ -156,8 +157,8 @@ export function TreasuryForecastWorkspace() {
   const load = useCallback(async () => {
     const currentLoad = ++loadVersion.current
     draftVersion.current += 1
+    setCalculating(false)
     setLoading(true)
-    setPreview(null)
     setFormError('')
     setPreviewError('')
     setForecastError('')
@@ -169,10 +170,12 @@ export function TreasuryForecastWorkspace() {
     if (currentLoad !== loadVersion.current) return
     if (forecastResult.status === 'rejected') {
       setForecast(null)
+      setPreview(null)
       setForecastError(forecastResult.reason instanceof Error ? forecastResult.reason.message : 'Unable to load the Treasury forecast.')
       setLoading(false)
       return
     }
+    setPreview(null)
     setSelected(forecastResult.value.cutoffDate ?? '')
     setForecast(forecastResult.value)
     setAssumptions(draftFromForecast(forecastResult.value))
@@ -354,6 +357,7 @@ export function TreasuryForecastWorkspace() {
 
   return (
     <PageContainer className={styles.page}>
+      {loadingMore ? <LoadingAnnouncement message="Loading more forecast results" /> : null}
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>Planning</p>
@@ -366,9 +370,9 @@ export function TreasuryForecastWorkspace() {
         </div>
       </header>
 
-      {!loading && forecast?.availability === 'ready' ? (
-        <div>
-          <Select id="forecast-through" label="Forecast through cutoff" value={selected} onChange={event => {
+      {forecast?.availability === 'ready' ? (
+        <div aria-busy={loading || calculating}>
+          <Select id="forecast-through" label="Forecast through cutoff" disabled={loading} value={selected} onChange={event => {
             const date = event.target.value
             setSelected(date)
             void calculate(date)
@@ -377,14 +381,16 @@ export function TreasuryForecastWorkspace() {
           </Select>
           {!forecast.cutoffOptions?.length ? <p role="status">Only the next cutoff is available on this API version.</p> : null}
           <p className={styles.muted}>Includes all unpaid installments from today through this date in Manila. Earlier overdue balances are separate. Renewal candidates use the next cutoff.</p>
-          <span role="status">{calculating ? 'Updating forecast…' : visible ? 'Forecast through ' + dateLabel(selected) : 'Check your draft and calculate to see this cutoff.'}</span>
+          {calculating ? <LoadingAnnouncement message="Updating forecast" /> : null}
+          <span>{visible ? 'Forecast through ' + dateLabel(visible.cutoffDate ?? selected) : calculating ? null : 'Check your draft and calculate to see this cutoff.'}</span>
         </div>
       ) : null}
-      {loading ? <LoadingState title="Loading forecast" description="Fetching Treasury, collections, and borrower evidence." /> : null}
+      {loading && forecast ? <LoadingAnnouncement message="Refreshing forecast" /> : null}
+      {loading && !forecast ? <LoadingState title="Loading forecast" description="Fetching Treasury, collections, and borrower evidence." /> : null}
       {forecastError ? <ErrorBanner title="Forecast unavailable" message={forecastError} action={<Button variant="secondary" onClick={() => void load()}>Retry</Button>} /> : null}
 
-      {!loading && visible ? (
-        <>
+      {visible ? (
+        <div className={styles.page} aria-busy={loading} inert={loading}>
           {visible.availability !== 'ready' ? <EmptyState title="No cash projection available" description={availabilityMessage(visible)} /> : null}
           <section className={styles.hero} aria-label="Forecast summary">
             <div>
@@ -426,10 +432,10 @@ export function TreasuryForecastWorkspace() {
               </Card>
             </>
           ) : null}
-        </>
+        </div>
       ) : null}
 
-      {!loading && preview && hasEarlier ? (
+      {preview && hasEarlier ? (
         <Card title="Cash by cutoff" description="Each balance includes all receipts and dated releases through that day. Compare balances without adding them together.">
           {timeline.length === 0 ? <p role="status">{preview.timeline
             ? 'Only the selected total is shown because renewal counts and offsets have no individual dates. Use dated proposals and zero offsets for a cutoff breakdown.'
@@ -448,8 +454,8 @@ export function TreasuryForecastWorkspace() {
         </Card>
       ) : null}
 
-      {!loading && forecast?.availability === 'ready' && assumptions ? (
-        <form className={styles.planner} onSubmit={(event) => { event.preventDefault(); void calculate() }}>
+      {forecast?.availability === 'ready' && assumptions ? (
+        <form className={styles.planner} aria-busy={loading} inert={loading} onSubmit={(event) => { event.preventDefault(); void calculate() }}>
           <Card title="Scenario assumptions" description="These are your assumptions, not measured probabilities. The default assumes all scheduled cutoff payments arrive and no overdue recovery.">
             <HistoricalRate forecast={forecast} onApply={(collectionRate) => {
               setAssumptions({ ...assumptions, collectionRate })
@@ -492,7 +498,7 @@ export function TreasuryForecastWorkspace() {
                 </div>
               ))}
             </div>
-            {pendingPage < pendingTotalPages ? <Button variant="secondary" disabled={loadingMore !== null} onClick={() => void loadMore('approved')}>{loadingMore === 'approved' ? 'Loading…' : 'Load more approved loans'}</Button> : null}
+            {pendingPage < pendingTotalPages ? <Button variant="secondary" disabled={loadingMore !== null} onClick={() => void loadMore('approved')}>Load more approved loans</Button> : null}
           </Card>
 
           <Card title="Potential renewals" description="A review signal helps prioritize borrower checks. You still decide whether to approve, and no renewal is committed by this plan.">
@@ -529,7 +535,7 @@ export function TreasuryForecastWorkspace() {
                 </article>
               ))}
             </div>
-            {candidatePage < candidateTotalPages ? <Button variant="secondary" disabled={loadingMore !== null} onClick={() => void loadMore('candidates')}>{loadingMore === 'candidates' ? 'Loading…' : 'Load more candidates'}</Button> : null}
+            {candidatePage < candidateTotalPages ? <Button variant="secondary" disabled={loadingMore !== null} onClick={() => void loadMore('candidates')}>Load more candidates</Button> : null}
           </Card>
 
           <Card title="Renewal cash by selected cutoff" description="Manual estimate · Loan records do not link renewals to earlier loans, so historical take-up and timing are unavailable.">
@@ -557,10 +563,10 @@ export function TreasuryForecastWorkspace() {
               {preview ? <strong>Projected cash: {money(preview.amounts.projectedTreasuryCashMinor, currency)} · {preview.amounts.reserveShortfallMinor
                 ? `Reserve shortfall: ${money(preview.amounts.reserveShortfallMinor, currency)}`
                 : `Above reserve: ${money(preview.amounts.cashAvailableAboveReserveMinor, currency)}`}</strong>
-                : calculating ? 'Calculating scenario…' : 'Calculate to include your draft choices.'}
+                : 'Calculate to include your draft choices.'}
               {' '}This plan is not saved or submitted for approval.
             </p>
-            <Button type="submit" disabled={calculating || loading}>{calculating ? 'Calculating…' : 'Calculate scenario'}</Button>
+            <Button type="submit" disabled={calculating || loading}>Calculate scenario</Button>
           </div>
         </form>
       ) : null}
