@@ -122,7 +122,7 @@ export function BorrowerList() {
         )}
       />
 
-      {loading ? (
+      {loading && borrowers.length === 0 ? (
         <LoadingState title="Loading borrowers" variant="table" />
       ) : null}
 
@@ -180,9 +180,9 @@ export function BorrowerList() {
         />
       ) : null}
 
-      {!loading && !error && borrowers.length > 0 ? (
+      {!error && borrowers.length > 0 ? (
         <>
-          <TableShell label="Borrower list">
+          <TableShell label="Borrower list" aria-busy={loading} inert={loading}>
             <table>
               <thead>
                 <tr>

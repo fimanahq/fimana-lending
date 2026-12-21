@@ -96,7 +96,7 @@ export function HistoricalExcessReview() {
         <ProtectedLink href="/treasury" className="button-secondary ui-button">Back to Treasury</ProtectedLink>
       </header>
 
-      {loading ? <LoadingState title="Loading historical excess" variant="table" /> : null}
+      {loading && payments.length === 0 ? <LoadingState title="Loading historical excess" variant="table" /> : null}
 
       {loadError ? (
         <ErrorBanner
@@ -110,9 +110,11 @@ export function HistoricalExcessReview() {
         <EmptyState title="No historical excess to review" description="All historical payments have been classified." />
       ) : null}
 
-      {!loading && !loadError && payments.length > 0 ? (
+      {!loadError && payments.length > 0 ? (
         <TableShell
           label="Historical unallocated payment review"
+          aria-busy={loading}
+          inert={loading}
           title={`${payments.length.toLocaleString('en-PH')} payment${payments.length === 1 ? '' : 's'} on this page · ${formatCurrency(pageTotalMinor / 100, currency)}`}
         >
           <table>

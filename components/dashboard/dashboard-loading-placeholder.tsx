@@ -1,15 +1,21 @@
-import { LoadingIndicator, Skeleton } from '@/components/shared/display'
+import { Skeleton } from '@/components/shared/display'
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import dashboardStyles from './dashboard.module.css'
 import { getDashboardClass } from './dashboard-styles'
 
 export function DashboardLoadingPlaceholder({ label, inline = false }: { label: string; inline?: boolean }) {
-  return <LoadingIndicator label={label} showLabel={!inline} />
+  return (
+    <>
+      <LoadingAnnouncement message={label} />
+      {inline ? null : <Skeleton lines={3} />}
+    </>
+  )
 }
 
 export function DashboardDetailsFallback() {
   return (
     <section className={dashboardStyles['dashboard-overview__activeLoansPanel']}>
-      <DashboardLoadingPlaceholder label="Loading lending details" />
+      <LoadingAnnouncement message="Loading lending details" />
       <div className={dashboardStyles['dashboard-overview__activeLoansBody']} aria-hidden="true">
         <div className={getDashboardClass(dashboardStyles, 'dashboard-overview__activeLoansMain', 'dashboard-overview__deferredBlock')}>
           <Skeleton lines={4} />

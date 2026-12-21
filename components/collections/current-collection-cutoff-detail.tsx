@@ -1,9 +1,10 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { LoanPaymentDialog } from '@/components/payments'
-import { DataTable, EmptyState, LoadingIndicator, Pagination, ProtectedLink as Link, TableShell } from '@/components/shared'
+import { DataTable, EmptyState, Pagination, ProtectedLink as Link, TableShell } from '@/components/shared'
 import { PaymentIcon } from '@/components/shared/table-icons'
 import { formatCurrency, formatDate } from '@/lib/format'
 import { buildLoanDetailPath } from '@/lib/loan-navigation'
@@ -51,7 +52,7 @@ export function CurrentCollectionCutoffDetail({
         <div className={styles.detailBalance}>
           <span>
             Remaining to collect
-            {isRefreshing ? <> <LoadingIndicator label="Refreshing cutoff data…" /></> : null}
+            {isRefreshing ? <LoadingAnnouncement message="Refreshing cutoff data" /> : null}
           </span>
           <strong>{formatMinorCurrency(data.totalToCollectMinor, data.currency)}</strong>
           <p>Current due and carried overdue</p>

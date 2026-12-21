@@ -226,7 +226,7 @@ export function LoansList({ listState }: LoansListProps) {
         />
       ) : null}
 
-      {loading ? (
+      {loading && loans.length === 0 ? (
         <LoadingState title="Loading loans" variant="table" />
       ) : null}
 
@@ -246,9 +246,9 @@ export function LoansList({ listState }: LoansListProps) {
         />
       ) : null}
 
-      {!loading && !error && loans.length > 0 ? (
+      {!error && loans.length > 0 ? (
         <>
-          <TableShell label="Loans">
+          <TableShell label="Loans" aria-busy={loading} inert={loading}>
             <DataTable>
               <thead>
                 <tr>

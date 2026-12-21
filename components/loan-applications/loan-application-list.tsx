@@ -159,7 +159,7 @@ export function LoanApplicationList() {
         />
       ) : null}
 
-      {loading ? (
+      {loading && applications.length === 0 ? (
         <LoadingState title="Loading applications" variant="table" />
       ) : null}
 
@@ -181,9 +181,9 @@ export function LoanApplicationList() {
         />
       ) : null}
 
-      {!loading && !error && applications.length > 0 ? (
+      {!error && applications.length > 0 ? (
         <>
-          <TableShell label="Loan applications">
+          <TableShell label="Loan applications" aria-busy={loading} inert={loading}>
             <DataTable>
               <thead>
                 <tr>

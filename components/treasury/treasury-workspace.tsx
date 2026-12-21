@@ -990,7 +990,7 @@ export function TreasuryWorkspace() {
             </Card>
           ) : null}
 
-          {loading ? (
+          {loading && movements.length === 0 ? (
             <LoadingState title="Loading transactions" variant="table" />
           ) : loadError ? (
             <ErrorState
@@ -1013,7 +1013,7 @@ export function TreasuryWorkspace() {
                 : undefined}
             />
           ) : (
-            <TableShell label="Treasury transaction ledger" title="Transaction Ledger">
+            <TableShell label="Treasury transaction ledger" title="Transaction Ledger" aria-busy={loading} inert={loading}>
               <table>
                 <thead>
                   <tr>

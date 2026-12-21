@@ -722,6 +722,10 @@
   justify-content: center;
 }
 
+.dashboard-overview__loadingPlaceholder :global(.ui-skeleton) {
+  width: 100%;
+}
+
 .dashboard-overview__interestCard .dashboard-overview__loadingPlaceholder {
   min-height: 22rem;
 }
