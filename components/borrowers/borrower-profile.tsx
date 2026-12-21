@@ -1,5 +1,6 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useCallback, useEffect, useState } from 'react'
 import {
   Badge,
@@ -121,7 +122,7 @@ export function BorrowerProfile({ borrowerId }: BorrowerProfileProps) {
     void loadProfile()
   }, [loadProfile])
 
-  if (loading) {
+  if (loading && borrower?.id !== borrowerId) {
     return (
       <PageContainer>
         <LoadingState title="Loading borrower profile" description="Fetching borrower details and loan history." />
@@ -129,7 +130,7 @@ export function BorrowerProfile({ borrowerId }: BorrowerProfileProps) {
     )
   }
 
-  if (error || !borrower) {
+  if (error || borrower?.id !== borrowerId) {
     return (
       <PageContainer>
         <ErrorState
@@ -163,6 +164,7 @@ export function BorrowerProfile({ borrowerId }: BorrowerProfileProps) {
 
   return (
     <PageContainer>
+      {loading ? <LoadingAnnouncement message="Refreshing borrower profile" /> : null}
       <div className="inline-actions">
         <Link href="/borrowers" className="button-secondary">Back to borrowers</Link>
         <NewLoanApplicationButton />

@@ -1,5 +1,6 @@
 'use client'
 
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { LoanApplicationRiskMeter } from '@/components/loan-applications/loan-application-risk-meter'
@@ -102,7 +103,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
   }, [loadApplication])
 
   const handleDecision = async (status: Extract<LoanApplicationStatus, 'approved' | 'rejected'>) => {
-    if (!application) {
+    if (application?.id !== applicationId) {
       return
     }
 
@@ -155,7 +156,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
   }
 
   const handleUndoApproval = async () => {
-    if (!application) {
+    if (application?.id !== applicationId) {
       return
     }
 
@@ -179,7 +180,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
   }
 
   const handleDeleteApplication = async () => {
-    if (!application) {
+    if (application?.id !== applicationId) {
       return
     }
 
@@ -208,11 +209,11 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
   const interestRate = application?.interestRate ?? application?.computedPreviewSnapshot?.interestRate ?? null
   const applicationPurpose = application?.purpose?.trim() || application?.notes?.trim() || ''
 
-  if (loading) {
+  if (loading && application?.id !== applicationId) {
     return <LoadingState title="Loading application" description="Fetching borrower application details." />
   }
 
-  if (error && !application) {
+  if (error && application?.id !== applicationId) {
     return (
       <ErrorState
         title="Unable to load application"
@@ -222,7 +223,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
     )
   }
 
-  if (!application) {
+  if (application?.id !== applicationId) {
     return (
       <EmptyState
         title="Application not found"
@@ -254,6 +255,7 @@ export function LoanApplicationDetail({ applicationId }: LoanApplicationDetailPr
 
   return (
     <div className="stack">
+      {loading ? <LoadingAnnouncement message="Refreshing application details" /> : null}
       <div className="inline-actions">
         {application.loanId ? (
           <Link

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/shared/forms'
-import { LoadingIndicator } from '@/components/shared/display'
+import { LoadingAnnouncement } from '@/components/shared/loading-announcement'
 import { classNames } from '@/utils/class-names'
 import styles from './pagination.module.css'
 
@@ -108,7 +108,7 @@ export function Pagination({
       aria-label="Pagination"
     >
       <div className={styles['ui-pagination__summary']}>
-        {loading && showLoadingIndicator ? <LoadingIndicator label="Loading page…" /> : null}
+        {loading && showLoadingIndicator ? <LoadingAnnouncement message="Loading page" /> : null}
         <span>
           Page <strong>{currentPage}</strong> of <strong>{safeTotalPages}</strong>
         </span>
