@@ -131,7 +131,7 @@ export function DashboardMonthlyReceivables({
       ) : !activeData ? (
         <section className={dashboardClass('dashboard-overview__interestCard')}>
           <div className="notice" role="alert">
-            Monthly receivables are unavailable. Other dashboard totals are still current; refresh to try this section again.
+            Monthly receivables are unavailable. Reload the page to try again.
           </div>
         </section>
       ) : (

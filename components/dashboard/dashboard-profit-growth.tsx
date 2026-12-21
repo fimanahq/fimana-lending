@@ -218,7 +218,7 @@ export function DashboardProfitGrowth({
       ) : !activeData ? (
         <section className={dashboardClass('dashboard-overview__interestCard')}>
           <div className="notice" role="alert">
-            Monthly profit is unavailable. Other dashboard totals are still current; refresh to try this section again.
+            Monthly profit is unavailable. Reload the page to try again.
           </div>
         </section>
       ) : (
