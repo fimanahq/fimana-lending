@@ -23,6 +23,19 @@ describe('Calculator payment days', () => {
     vi.unstubAllGlobals()
   })
 
+  it.each([
+    ['2024-02-14T15:59:59Z', '2024-02-29'],
+    ['2024-02-14T16:00:00Z', '2024-03-15'],
+    ['2024-02-29T15:59:59Z', '2024-03-15'],
+    ['2024-02-29T16:00:00Z', '2024-03-31'],
+    ['2024-12-31T15:59:59Z', '2025-01-15'],
+    ['2024-12-31T16:00:00Z', '2025-01-31'],
+  ])('counts 15 calendar days from the Manila date at %s', (instant, expected) => {
+    vi.setSystemTime(new Date(instant))
+    render(<CalculatorPage />)
+    expect(screen.getByLabelText('First payment date')).toHaveValue(expected)
+  })
+
   it('pauses automatic recommendations on duplicate days and resumes after correction', async () => {
     render(<CalculatorPage />)
     const date = screen.getByLabelText('First payment date')
