@@ -2,6 +2,7 @@
 
 import { fetchWithTimeout, getFetchFailureMessage, isAbortLikeError } from '@/lib/fetch-timeout'
 import type { ApiErrorPayload } from '@/lib/types/shared'
+import { invalidateMonthlyReports } from '@/lib/monthly-report-cache'
 import { invalidateDashboardKpis } from '@/lib/dashboard-kpi-cache'
 
 interface ApiRequestInit extends RequestInit {
@@ -56,6 +57,7 @@ export async function apiRequest<T>(input: string, init: ApiRequestInit = {}) {
 
   if (changesData) {
     invalidateDashboardKpis()
+    invalidateMonthlyReports()
   }
 
   return payload as T

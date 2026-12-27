@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { DashboardProfitByMonthChart } from '@/components/dashboard/dashboard-profit-by-month-chart'
 import { StatInfoDisclosure } from '@/components/dashboard/dashboard-stat-info'
 import {
@@ -8,7 +8,6 @@ import {
   type DashboardMonthlyReceivablesData,
 } from '@/components/dashboard/dashboard-overview-data'
 import { Select } from '@/components/shared'
-import { getDashboardMonthlyProfit } from '@/services/dashboard'
 import {
   DASHBOARD_MONTHLY_RECEIVABLES_DESCRIPTION,
   DASHBOARD_MONTHLY_RECEIVABLES_TITLE,
@@ -16,6 +15,7 @@ import {
 import dashboardStyles from './dashboard.module.css'
 import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { getDashboardClass } from './dashboard-styles'
+import { useMonthlyReport } from './use-monthly-report'
 
 const dashboardClass = (...values: Array<string | false | null | undefined>) => getDashboardClass(dashboardStyles, ...values)
 
@@ -30,66 +30,10 @@ export function DashboardMonthlyReceivables({
   fallbackCurrency: string
   yearOptions: number[]
 }) {
-  const initialYear = data?.year ?? currentYear
-  const dataByYearRef = useRef(new Map<number, DashboardMonthlyReceivablesData>(
-    data ? [[data.year, data]] : [],
-  ))
-  const [selectedYear, setSelectedYear] = useState(initialYear)
-  const [activeData, setActiveData] = useState(data)
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(data === null)
-
-  useEffect(() => {
-    if (!data) {
-      return
-    }
-
-    dataByYearRef.current.set(data.year, data)
-    if (selectedYear === data.year) {
-      setActiveData(data)
-    }
-  }, [data, selectedYear])
-
-  useEffect(() => {
-    const cachedData = dataByYearRef.current.get(selectedYear)
-    if (cachedData) {
-      setActiveData(cachedData)
-      setError(null)
-      setIsLoading(false)
-      return
-    }
-
-    let isActive = true
-    setActiveData(null)
-    setError(null)
-    setIsLoading(true)
-
-    void getDashboardMonthlyProfit(selectedYear)
-      .then((response) => {
-        if (!isActive) {
-          return
-        }
-
-        const nextData = buildDashboardMonthlyReceivablesData(response)
-        dataByYearRef.current.set(selectedYear, nextData)
-        setActiveData(nextData)
-      })
-      .catch((caughtError: unknown) => {
-        if (isActive) {
-          setError(caughtError instanceof Error ? caughtError.message : 'Unable to load monthly receivables')
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false)
-        }
-      })
-
-    return () => {
-      isActive = false
-    }
-  }, [selectedYear])
-
+  const [selectedYear, setSelectedYear] = useState(data?.year ?? currentYear)
+  const { activeData, error, isLoading } = useMonthlyReport(
+    selectedYear, data, buildDashboardMonthlyReceivablesData,
+  )
   const currency = activeData?.currency ?? fallbackCurrency
 
   return (
@@ -118,13 +62,16 @@ export function DashboardMonthlyReceivables({
         </Select>
       </div>
 
+      {activeData && error ? (
+        <div className="notice" role="alert">Refresh failed. Showing previously loaded data. Reload to try again. {error}</div>
+      ) : null}
       {isLoading ? (
         <section className={dashboardClass('dashboard-overview__interestCard')} aria-busy="true">
           <div className={dashboardClass('dashboard-overview__emptyState', 'dashboard-overview__emptyState--compact', 'dashboard-overview__loadingPlaceholder')}>
             <DashboardLoadingPlaceholder label={`Loading ${selectedYear} receivables`} />
           </div>
         </section>
-      ) : error ? (
+      ) : error && !activeData ? (
         <section className={dashboardClass('dashboard-overview__interestCard')}>
           <div className="notice" role="alert">{error}</div>
         </section>

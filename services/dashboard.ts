@@ -1,19 +1,22 @@
 import { apiRequest } from '@/lib/client-api'
+import { getMonthlyReportRevision } from '@/lib/monthly-report-cache'
 import type { DashboardMonthlyProfitDetailResponse, DashboardMonthlyProfitResponse } from '@/lib/types/lending'
 
-const monthlyProfitRequests = new Map<number, Promise<DashboardMonthlyProfitResponse>>()
+const monthlyProfitRequests = new Map<string, Promise<DashboardMonthlyProfitResponse>>()
 
 export function getDashboardMonthlyProfit(year: number) {
-  const inFlight = monthlyProfitRequests.get(year)
+  // Never join a request started before a successful change or history restore.
+  const key = `${getMonthlyReportRevision()}:${year}`
+  const inFlight = monthlyProfitRequests.get(key)
   if (inFlight) {
     return inFlight
   }
 
   const request = apiRequest<DashboardMonthlyProfitResponse>(`/api/dashboard/profit-by-month?year=${encodeURIComponent(year)}`)
-  monthlyProfitRequests.set(year, request)
+  monthlyProfitRequests.set(key, request)
   const clearRequest = () => {
-    if (monthlyProfitRequests.get(year) === request) {
-      monthlyProfitRequests.delete(year)
+    if (monthlyProfitRequests.get(key) === request) {
+      monthlyProfitRequests.delete(key)
     }
   }
   void request.then(clearRequest, clearRequest)
