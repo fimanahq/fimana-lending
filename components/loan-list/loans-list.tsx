@@ -72,8 +72,7 @@ export function LoansList({ listState }: LoansListProps) {
   const { dismiss, loading: showLoading, update } = useToast()
   const [loans, setLoans] = useState<LoanRecord[]>([])
   const [query, setQuery] = useState(listState.search)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalLoans, setTotalLoans] = useState(0)
+  const [displayedPagination, setDisplayedPagination] = useState({ page: 1, totalPages: 1, totalItems: 0 })
   const { page, status: activeFilter, search } = listState
 
   const [loading, setLoading] = useState(true)
@@ -114,8 +113,7 @@ export function LoansList({ listState }: LoansListProps) {
       }
 
       setLoans(response.items)
-      setTotalLoans(response.total)
-      setTotalPages(nextTotalPages)
+      setDisplayedPagination({ page, totalPages: nextTotalPages, totalItems: response.total })
     } catch (caughtError) {
       if (requestSequence !== loanRequestSequenceRef.current) {
         return
@@ -337,9 +335,7 @@ export function LoansList({ listState }: LoansListProps) {
           </TableShell>
 
           <Pagination
-            page={page}
-            totalPages={totalPages}
-            totalItems={totalLoans}
+            {...displayedPagination}
             itemLabel="loans"
             loading={loading}
             getPageHref={(nextPage) => buildLoanListPath({
