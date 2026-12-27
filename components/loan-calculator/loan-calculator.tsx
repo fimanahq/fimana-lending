@@ -93,24 +93,31 @@ export function LoanCalculator() {
     () => buildPaymentDays(form.paymentFrequency, form.firstDay, form.secondDay),
     [form.firstDay, form.paymentFrequency, form.secondDay],
   )
+  const paymentDaysError = paymentDays.includes('')
+    ? 'Select a payment day for each cutoff.'
+    : form.paymentFrequency === 'semi_monthly' && form.firstDay === form.secondDay
+      ? 'Choose two different payment days.'
+      : ''
 
   useEffect(() => {
     if (!firstPaymentDateIsAuto) {
       return
     }
 
-    const recommendedDate = getRecommendedFirstPaymentDate(form.paymentFrequency, paymentDays)
+    const recommendedDate = paymentDaysError
+      ? ''
+      : getRecommendedFirstPaymentDate(form.paymentFrequency, paymentDays)
     setForm((current) =>
       current.firstPaymentDate === recommendedDate
         ? current
         : { ...current, firstPaymentDate: recommendedDate },
     )
-  }, [firstPaymentDateIsAuto, form.paymentFrequency, paymentDays])
+  }, [firstPaymentDateIsAuto, form.paymentFrequency, paymentDays, paymentDaysError])
 
   const calculation = useMemo(() => {
-    if (!form.firstPaymentDate) {
+    if (paymentDaysError || !form.firstPaymentDate) {
       return {
-        error: 'Select the first payment date to generate the schedule.',
+        error: paymentDaysError || 'Select the first payment date to generate the schedule.',
         schedule: [],
         interestRate: 0,
         selectedRate: 0,
@@ -233,7 +240,7 @@ export function LoanCalculator() {
         paymentPerCutoff: 0,
       }
     }
-  }, [form, paymentDays])
+  }, [form, paymentDays, paymentDaysError])
 
   const appliedInterestDetail = useMemo(() => {
     if (form.interestMode === 'manual') {
@@ -319,6 +326,7 @@ export function LoanCalculator() {
               <SearchableSelect
                 id="calculatorFirstDay"
                 label="First payment day"
+                error={!form.firstDay ? paymentDaysError : undefined}
                 options={paymentDaySelectOptions}
                 value={form.firstDay}
                 onChange={(nextValue) => setForm((current) => ({ ...current, firstDay: nextValue }))}
@@ -326,6 +334,7 @@ export function LoanCalculator() {
               <SearchableSelect
                 id="calculatorSecondDay"
                 label="Second payment day"
+                error={form.firstDay ? paymentDaysError : undefined}
                 options={paymentDaySelectOptions}
                 value={form.secondDay}
                 onChange={(nextValue) => setForm((current) => ({ ...current, secondDay: nextValue }))}
@@ -335,6 +344,7 @@ export function LoanCalculator() {
             <SearchableSelect
               id="calculatorMonthlyDay"
               label="Monthly payment day"
+              error={paymentDaysError}
               options={paymentDaySelectOptions}
               value={form.firstDay}
               onChange={(nextValue) => setForm((current) => ({ ...current, firstDay: nextValue }))}
@@ -580,7 +590,7 @@ export function LoanCalculator() {
       <section className="card panel stack">
         <div className="section-title">Schedule preview</div>
         <p className="muted">
-          Payment days: {paymentDays.map(formatPaymentDay).join(' and ')}.
+          {!paymentDaysError && `Payment days: ${paymentDays.map(formatPaymentDay).join(' and ')}.`}
           {form.interestMode === 'rules'
             ? ' Automatic pricing uses reducing balance interest with the selected tiered rate.'
             : ' Manual what-if uses your selected interest and calculation method.'}
@@ -589,7 +599,7 @@ export function LoanCalculator() {
           Guide tables may drive this standalone preview and its automatic tiered pricing only. They never control real loan pricing, which the backend computes from default or selected loan-product rules.
         </div>
 
-        {calculation.error ? <div className="notice danger">{calculation.error}</div> : null}
+        {calculation.error ? <div className="notice danger" role="alert">{calculation.error}</div> : null}
 
         <div className="table-wrap">
           <table>
