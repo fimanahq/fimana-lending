@@ -92,7 +92,7 @@ const initialFormValues: LoanApplicationFormValues = {
   borrowerIncome: '',
   loanAmount: '',
   numberOfInstallments: '2',
-  startDate: getBorrowerRequestSemiMonthlyFirstPaymentDate(),
+  startDate: '',
   paymentType: 'semi_monthly',
   interestRate: '',
   calculationMethod: 'reducing_balance',
@@ -370,7 +370,10 @@ export function LoanApplicationForm({
   const { dismiss, loading, update } = useToast()
   const [borrowers, setBorrowers] = useState<Borrower[]>(providedBorrowers ?? [])
   const [error, setError] = useState('')
-  const [form, setForm] = useState<LoanApplicationFormValues>(initialValues ?? initialFormValues)
+  const [form, setForm] = useState<LoanApplicationFormValues>(() => initialValues ?? {
+    ...initialFormValues,
+    startDate: getBorrowerRequestSemiMonthlyFirstPaymentDate(),
+  })
   const [loadingBorrowers, setLoadingBorrowers] = useState(providedBorrowers ? providedLoadingBorrowers : true)
   const [showBorrowerModal, setShowBorrowerModal] = useState(false)
   const [showValidation, setShowValidation] = useState(false)

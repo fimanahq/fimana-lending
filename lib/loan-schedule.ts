@@ -40,8 +40,15 @@ function formatDateOnly(value: Date) {
   return value.toISOString().slice(0, 10)
 }
 
-function toDateOnlyFromLocalDate(value: Date) {
-  return new Date(Date.UTC(value.getFullYear(), value.getMonth(), value.getDate(), 12))
+function toManilaDateOnly(value: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(value)
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((item) => item.type === type)?.value)
+  return new Date(Date.UTC(part('year'), part('month') - 1, part('day'), 12))
 }
 
 function getLastDayOfMonth(year: number, month: number) {
@@ -120,7 +127,7 @@ export function getRecommendedFirstPaymentDate(
 ) {
   const normalizedPaymentDays = normalizePaymentDays(paymentFrequency, paymentDays)
   const minimumLeadDays = options.minimumLeadDays ?? 15
-  const anchorDate = toDateOnlyFromLocalDate(options.fromDate ?? new Date())
+  const anchorDate = toManilaDateOnly(options.fromDate ?? new Date())
   let cursorYear = anchorDate.getUTCFullYear()
   let cursorMonth = anchorDate.getUTCMonth()
 
@@ -153,7 +160,7 @@ export function getBorrowerRequestSemiMonthlyFirstPaymentDate(
   } = {},
 ) {
   const minimumLeadDays = options.minimumLeadDays ?? BORROWER_REQUEST_MINIMUM_LEAD_DAYS
-  const anchorDate = toDateOnlyFromLocalDate(options.fromDate ?? new Date())
+  const anchorDate = toManilaDateOnly(options.fromDate ?? new Date())
   const year = anchorDate.getUTCFullYear()
   const month = anchorDate.getUTCMonth()
 
