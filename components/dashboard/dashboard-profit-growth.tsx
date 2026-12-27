@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardMonthlyProfitDetailDialog, DashboardMonthlyProfitTable } from '@/components/dashboard/dashboard-monthly-profit-details'
 import { DashboardProfitByMonthChart } from '@/components/dashboard/dashboard-profit-by-month-chart'
 import { StatInfoDisclosure } from '@/components/dashboard/dashboard-stat-info'
@@ -11,11 +11,12 @@ import {
   type DashboardProfitGrowthData,
 } from '@/components/dashboard/dashboard-overview-data'
 import type { DashboardMonthlyProfitDetailResponse, DashboardMonthlyProfitRow } from '@/lib/types/lending'
-import { getDashboardMonthlyProfit, getDashboardMonthlyProfitDetails } from '@/services/dashboard'
+import { getDashboardMonthlyProfitDetails } from '@/services/dashboard'
 import { DASHBOARD_PROFIT_GROWTH_DESCRIPTION, DASHBOARD_PROFIT_GROWTH_TITLE } from './dashboard-copy'
 import dashboardStyles from './dashboard.module.css'
 import { DashboardLoadingPlaceholder } from './dashboard-loading-placeholder'
 import { getDashboardClass } from './dashboard-styles'
+import { useMonthlyReport } from './use-monthly-report'
 
 const dashboardClass = (...values: Array<string | false | null | undefined>) => getDashboardClass(dashboardStyles, ...values)
 
@@ -63,69 +64,17 @@ export function DashboardProfitGrowth({
   fallbackCurrency: string
   yearOptions: number[]
 }) {
-  const initialYear = data?.year ?? currentYear
-  const dataByYearRef = useRef(new Map<number, DashboardProfitGrowthData>(
-    data ? [[data.year, data]] : [],
-  ))
-  const [selectedYear, setSelectedYear] = useState(initialYear)
-  const [activeData, setActiveData] = useState(data)
-  const [profitError, setProfitError] = useState<string | null>(null)
-  const [isProfitLoading, setIsProfitLoading] = useState(data === null)
+  const [selectedYear, setSelectedYear] = useState(data?.year ?? currentYear)
+  const { activeData, error: profitError, isLoading: isProfitLoading } = useMonthlyReport(
+    selectedYear, data, buildDashboardProfitGrowthData,
+  )
   const [selectedRow, setSelectedRow] = useState<DashboardMonthlyProfitRow | null>(null)
   const [detail, setDetail] = useState<DashboardMonthlyProfitDetailResponse | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
 
   useEffect(() => {
-    if (!data) {
-      return
-    }
-
-    dataByYearRef.current.set(data.year, data)
-    if (selectedYear === data.year) {
-      setActiveData(data)
-    }
-  }, [data, selectedYear])
-
-  useEffect(() => {
     setSelectedRow(null)
-    const cachedData = dataByYearRef.current.get(selectedYear)
-    if (cachedData) {
-      setActiveData(cachedData)
-      setProfitError(null)
-      setIsProfitLoading(false)
-      return
-    }
-
-    let isActive = true
-    setActiveData(null)
-    setProfitError(null)
-    setIsProfitLoading(true)
-
-    void getDashboardMonthlyProfit(selectedYear)
-      .then((response) => {
-        if (!isActive) {
-          return
-        }
-
-        const nextData = buildDashboardProfitGrowthData(response)
-        dataByYearRef.current.set(selectedYear, nextData)
-        setActiveData(nextData)
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          setProfitError(error instanceof Error ? error.message : 'Unable to load monthly profit')
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsProfitLoading(false)
-        }
-      })
-
-    return () => {
-      isActive = false
-    }
   }, [selectedYear])
 
   useEffect(() => {
@@ -205,13 +154,16 @@ export function DashboardProfitGrowth({
         </Select>
       </div>
 
+      {activeData && profitError ? (
+        <div className="notice" role="alert">Refresh failed. Showing previously loaded data. Reload to try again. {profitError}</div>
+      ) : null}
       {isProfitLoading ? (
         <section className={dashboardClass('dashboard-overview__interestCard')} aria-busy="true">
           <div className={dashboardClass('dashboard-overview__emptyState', 'dashboard-overview__emptyState--compact', 'dashboard-overview__loadingPlaceholder')}>
             <DashboardLoadingPlaceholder label={`Loading ${selectedYear} profit`} />
           </div>
         </section>
-      ) : profitError ? (
+      ) : profitError && !activeData ? (
         <section className={dashboardClass('dashboard-overview__interestCard')}>
           <div className="notice" role="alert">{profitError}</div>
         </section>
