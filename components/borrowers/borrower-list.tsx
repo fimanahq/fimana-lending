@@ -43,8 +43,7 @@ export function BorrowerList() {
   const [activeFilter, setActiveFilter] = useState<BorrowerListFilter>('all')
 
   const [page, setPage] = useState(1)
-  const [totalItems, setTotalItems] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
+  const [displayedPagination, setDisplayedPagination] = useState({ page: 1, totalPages: 1, totalItems: 0 })
 
   const loadVersion = useRef(0)
   const loadBorrowers = useCallback(async () => {
@@ -62,8 +61,7 @@ export function BorrowerList() {
 
       if (version !== loadVersion.current) return
       setBorrowers(response.items)
-      setTotalItems(response.total)
-      setTotalPages(Math.max(response.totalPages, 1))
+      setDisplayedPagination({ page, totalPages: Math.max(response.totalPages, 1), totalItems: response.total })
     } catch (caughtError) {
       if (version !== loadVersion.current) return
       setError(caughtError instanceof Error ? caughtError.message : 'Unable to load borrowers')
@@ -251,9 +249,7 @@ export function BorrowerList() {
           </TableShell>
 
           <Pagination
-            page={page}
-            totalPages={totalPages}
-            totalItems={totalItems}
+            {...displayedPagination}
             itemLabel="borrowers"
             loading={loading}
             onPageChange={setPage}
