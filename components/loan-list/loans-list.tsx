@@ -253,8 +253,8 @@ export function LoansList({ listState }: LoansListProps) {
                   <th>Borrower</th>
                   <th>Loan</th>
                   <th>Principal</th>
-                  <th title="Fully paid installments and partial installments paid over 50% count toward progress">
-                    Installment progress
+                  <th className={styles.wrapHeader} title="Fully paid installments and partial installments paid over 50% count toward progress">
+                    Installment<br />progress
                   </th>
                   <th>Total interest</th>
                   <th>Collected</th>
