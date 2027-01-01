@@ -181,7 +181,7 @@ export function DashboardProfitGrowth({
               value={formatMinorCurrency(activeData.ytdCollectedProfitMinor, currency)}
               meta={isFutureYear
                 ? 'No profit activity yet'
-                : `After reward and business expenses through ${currentMonth?.monthLabel ?? activeData.year}`}
+                : `After expenses and principal write-offs through ${currentMonth?.monthLabel ?? activeData.year}`}
             />
             <GrowthMetric
               label="Avg Monthly Net Profit"
@@ -197,7 +197,7 @@ export function DashboardProfitGrowth({
             />
             <GrowthMetric
               label="Best Net Profit Month"
-              value={formatMinorCurrency(activeData.bestMonth?.netProfitMinor ?? activeData.bestMonth?.totalProfitMinor ?? 0, currency)}
+              value={formatMinorCurrency(activeData.bestMonth?.netProfitAfterWriteOffMinor ?? activeData.bestMonth?.netProfitMinor ?? activeData.bestMonth?.totalProfitMinor ?? 0, currency)}
               meta={activeData.bestMonth ? `${activeData.bestMonth.monthLabel} ${activeData.year}` : 'No completed months'}
             />
             <GrowthMetric
@@ -219,10 +219,10 @@ export function DashboardProfitGrowth({
                 <div className={dashboardClass('dashboard-overview__infoTitleRow')}>
                   <h3>Monthly profit</h3>
                   <StatInfoDisclosure id="monthly-profit-info" label="Show monthly profit details">
-                    Gross and net profit across {activeData.year}. The average uses completed months and includes zero-profit months.
+                    Gross profit and net profit after expenses and principal write-offs across {activeData.year}. The average uses completed months, including zero-profit months.
                   </StatInfoDisclosure>
                 </div>
-                <p>Gross and net profit across {activeData.year}. The average uses completed months and includes zero-profit months.</p>
+                <p>Gross profit and net profit after expenses and principal write-offs across {activeData.year}. The average uses completed months, including zero-profit months.</p>
               </div>
             </div>
 

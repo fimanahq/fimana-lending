@@ -109,6 +109,8 @@ function buildDashboardMonthlyRows(monthlyProfit: DashboardMonthlyProfitResponse
     const totalProfitMinor = source?.totalProfitMinor ?? 0
     const rewardExpenseMinor = source?.rewardExpenseMinor ?? 0
     const businessExpenseMinor = source?.businessExpenseMinor ?? 0
+    const principalWriteOffLossMinor = source?.principalWriteOffLossMinor ?? 0
+    const netProfitMinor = source?.netProfitMinor ?? totalProfitMinor - rewardExpenseMinor - businessExpenseMinor
 
     return {
       monthKey,
@@ -129,7 +131,9 @@ function buildDashboardMonthlyRows(monthlyProfit: DashboardMonthlyProfitResponse
       rewardExpenseMinor,
       businessExpenseMinor,
       totalProfitMinor,
-      netProfitMinor: source?.netProfitMinor ?? totalProfitMinor - rewardExpenseMinor - businessExpenseMinor,
+      netProfitMinor,
+      principalWriteOffLossMinor,
+      netProfitAfterWriteOffMinor: source?.netProfitAfterWriteOffMinor ?? netProfitMinor - principalWriteOffLossMinor,
       paymentCount: source?.paymentCount ?? 0,
     }
   })
@@ -158,6 +162,7 @@ function hasMonthlyProfitActivity(row: DashboardMonthlyProfitRow) {
     || (row.treasuryInterestEarnedMinor ?? 0) !== 0
     || (row.rewardExpenseMinor ?? 0) !== 0
     || (row.businessExpenseMinor ?? 0) !== 0
+    || (row.principalWriteOffLossMinor ?? 0) !== 0
     || row.totalProfitMinor !== 0
     || (row.netProfitMinor ?? 0) !== 0
 }
@@ -182,9 +187,9 @@ export function buildDashboardProfitGrowthData(
   const completedRows = rows.slice(0, completedMonthCount)
   const scheduledInterestDueMinor = rows.reduce((sum, row) => sum + row.interestDueMinor, 0)
   const averageMonthlyInterestDueMinor = scheduledInterestDueMinor / 12
-  const ytdCollectedProfitMinor = elapsedRows.reduce((sum, row) => sum + (row.netProfitMinor ?? row.totalProfitMinor), 0)
+  const ytdCollectedProfitMinor = elapsedRows.reduce((sum, row) => sum + (row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor), 0)
   const completedProfitMinor = completedRows.reduce(
-    (sum, row) => sum + (row.netProfitMinor ?? row.totalProfitMinor),
+    (sum, row) => sum + (row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor),
     0,
   )
   const completedProfitRows = completedRows.filter(hasMonthlyProfitActivity)
@@ -192,8 +197,8 @@ export function buildDashboardProfitGrowthData(
     ? completedProfitMinor / completedMonthCount
     : 0
   const bestMonth = completedProfitRows.reduce<DashboardMonthlyProfitRow | null>((best, row) => {
-    const rowProfitMinor = row.netProfitMinor ?? row.totalProfitMinor
-    const bestProfitMinor = best ? best.netProfitMinor ?? best.totalProfitMinor : null
+    const rowProfitMinor = row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor
+    const bestProfitMinor = best ? best.netProfitAfterWriteOffMinor ?? best.netProfitMinor ?? best.totalProfitMinor : null
     if (bestProfitMinor !== null && rowProfitMinor <= bestProfitMinor) {
       return best
     }
@@ -201,10 +206,10 @@ export function buildDashboardProfitGrowthData(
     return row
   }, null)
   const currentMonthProfitMinor = completedRows.at(-1)
-    ? completedRows.at(-1)!.netProfitMinor ?? completedRows.at(-1)!.totalProfitMinor
+    ? completedRows.at(-1)!.netProfitAfterWriteOffMinor ?? completedRows.at(-1)!.netProfitMinor ?? completedRows.at(-1)!.totalProfitMinor
     : 0
   const previousMonthProfitMinor = completedRows.at(-2)
-    ? completedRows.at(-2)!.netProfitMinor ?? completedRows.at(-2)!.totalProfitMinor
+    ? completedRows.at(-2)!.netProfitAfterWriteOffMinor ?? completedRows.at(-2)!.netProfitMinor ?? completedRows.at(-2)!.totalProfitMinor
     : 0
   const percentageChange = previousMonthProfitMinor !== 0
     ? ((currentMonthProfitMinor - previousMonthProfitMinor) / Math.abs(previousMonthProfitMinor)) * 100
