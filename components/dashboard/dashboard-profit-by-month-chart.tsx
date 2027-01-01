@@ -46,7 +46,7 @@ type LockableScreenOrientation = ScreenOrientation & {
 
 const compactLegendItems: ChartLegendItem[] = [
   { color: '#2d6b59', label: 'Gross profit', style: 'bar' },
-  { color: '#17140f', label: 'Net profit', style: 'line' },
+  { color: '#17140f', label: 'Net profit after write-offs', style: 'line' },
 ]
 
 const detailedLegendItems: ChartLegendItem[] = [
@@ -55,7 +55,7 @@ const detailedLegendItems: ChartLegendItem[] = [
   { color: '#76518f', label: 'Excess profit', style: 'bar' },
   { color: '#3f7f8c', label: 'Treasury interest', style: 'bar' },
   { color: '#7f5a2f', label: 'Interest due', style: 'line-dashed' },
-  { color: '#17140f', label: 'Net profit', style: 'line' },
+  { color: '#17140f', label: 'Net profit after write-offs', style: 'line' },
 ]
 
 const receivablesLegendItems: ChartLegendItem[] = [
@@ -152,7 +152,7 @@ function ProfitGrowthTooltip({
 
   const rewardExpenseMinor = row.rewardExpenseMinor ?? 0
   const businessExpenseMinor = row.businessExpenseMinor ?? 0
-  const netProfitMinor = row.netProfitMinor ?? row.totalProfitMinor
+  const netProfitMinor = row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor
 
   const renderRow = (label: string, valueMinor: number, style: CSSProperties = tooltipRowStyle) => (
     <div style={style}>
@@ -185,7 +185,8 @@ function ProfitGrowthTooltip({
         <p style={tooltipTitleStyle}>{row.monthLabel}</p>
         <div style={tooltipListStyle}>
           {renderRow('Gross profit', row.totalProfitMinor)}
-          {renderRow('Net profit', netProfitMinor, tooltipTotalRowStyle)}
+          {renderRow('Principal write-offs', row.principalWriteOffLossMinor ?? 0)}
+          {renderRow('Net profit after write-offs', netProfitMinor, tooltipTotalRowStyle)}
         </div>
       </div>
     )
@@ -202,7 +203,8 @@ function ProfitGrowthTooltip({
         {renderRow('Gross profit', row.totalProfitMinor, tooltipTotalRowStyle)}
         {renderRow('Reward expenses', rewardExpenseMinor)}
         {renderRow('Business expenses', businessExpenseMinor)}
-        {renderRow('Net profit', netProfitMinor, tooltipTotalRowStyle)}
+        {renderRow('Principal write-offs', row.principalWriteOffLossMinor ?? 0)}
+        {renderRow('Net profit after write-offs', netProfitMinor, tooltipTotalRowStyle)}
         {showInterestDue ? renderRow('Interest due', row.interestDueMinor) : null}
       </div>
     </div>
@@ -402,13 +404,13 @@ export function DashboardProfitByMonthChart({
       return `${row.monthLabel}: ${formatMinorCurrency(row.comparisonExpectedReceivableMinor, currency)} expected receivable, ${actualCollected} actual collected`
     }
 
-    const netProfit = formatMinorCurrency(row.netProfitMinor ?? row.totalProfitMinor, currency)
+    const netProfit = formatMinorCurrency(row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor, currency)
 
     if (isCompact) {
-      return `${row.monthLabel}: ${formatMinorCurrency(row.totalProfitMinor, currency)} gross profit, ${netProfit} net profit`
+      return `${row.monthLabel}: ${formatMinorCurrency(row.totalProfitMinor, currency)} gross profit, ${formatMinorCurrency(row.principalWriteOffLossMinor ?? 0, currency)} principal write-offs, ${netProfit} net profit after write-offs`
     }
 
-    return `${row.monthLabel}: ${showInterestDue ? `${formatMinorCurrency(row.interestDueMinor, currency)} interest due, ` : ''}${formatMinorCurrency(row.interestCollectedMinor, currency)} interest collected, ${formatMinorCurrency(row.penaltyCollectedMinor, currency)} penalties, ${formatMinorCurrency(row.excessProfitMinor ?? 0, currency)} excess profit, ${formatMinorCurrency(row.treasuryInterestEarnedMinor ?? 0, currency)} Treasury interest, ${formatMinorCurrency(row.rewardExpenseMinor ?? 0, currency)} reward expenses, ${formatMinorCurrency(row.businessExpenseMinor ?? 0, currency)} business expenses, ${netProfit} net profit`
+    return `${row.monthLabel}: ${showInterestDue ? `${formatMinorCurrency(row.interestDueMinor, currency)} interest due, ` : ''}${formatMinorCurrency(row.interestCollectedMinor, currency)} interest collected, ${formatMinorCurrency(row.penaltyCollectedMinor, currency)} penalties, ${formatMinorCurrency(row.excessProfitMinor ?? 0, currency)} excess profit, ${formatMinorCurrency(row.treasuryInterestEarnedMinor ?? 0, currency)} Treasury interest, ${formatMinorCurrency(row.rewardExpenseMinor ?? 0, currency)} reward expenses, ${formatMinorCurrency(row.businessExpenseMinor ?? 0, currency)} business expenses, ${formatMinorCurrency(row.principalWriteOffLossMinor ?? 0, currency)} principal write-offs, ${netProfit} net profit after write-offs`
   }).join('. ')
 
   const legendItems = variant === 'receivables'
@@ -589,8 +591,8 @@ export function DashboardProfitByMonthChart({
             )}
             {!isReceivablesChart ? (
               <Line
-                dataKey="netProfitMinor"
-                name="Net profit"
+                dataKey="netProfitAfterWriteOffMinor"
+                name="Net profit after write-offs"
                 type="monotone"
                 stroke="#17140f"
                 strokeWidth={2.5}

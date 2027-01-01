@@ -574,6 +574,8 @@ export interface DashboardMonthlyProfitSource {
   businessExpenseMinor?: number
   totalProfitMinor: number
   netProfitMinor?: number
+  principalWriteOffLossMinor?: number
+  netProfitAfterWriteOffMinor?: number
   paymentCount: number
 }
 
@@ -596,6 +598,8 @@ export interface DashboardMonthlyProfitDetailSummary {
   businessExpenseMinor?: number
   totalProfitMinor: number
   netProfitMinor?: number
+  principalWriteOffLossMinor?: number
+  netProfitAfterWriteOffMinor?: number
   paymentCount: number
 }
 

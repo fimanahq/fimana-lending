@@ -41,6 +41,7 @@ function hasMonthlyProfitDetails(row: DashboardMonthlyProfitRow) {
     || (row.treasuryInterestEarnedMinor ?? 0) !== 0
     || (row.rewardExpenseMinor ?? 0) !== 0
     || (row.businessExpenseMinor ?? 0) !== 0
+    || (row.principalWriteOffLossMinor ?? 0) !== 0
     || (row.netProfitMinor ?? row.totalProfitMinor) !== 0
     || row.paymentCount !== 0
 }
@@ -91,7 +92,8 @@ export function DashboardMonthlyProfitTable({
               <th className={dashboardClass('dashboard-overview__tableAmount')}>Gross profit</th>
               <th className={dashboardClass('dashboard-overview__tableAmount')}>Reward expenses</th>
               <th className={dashboardClass('dashboard-overview__tableAmount')}>Business expenses</th>
-              <th className={dashboardClass('dashboard-overview__tableAmount')}>Net profit</th>
+              <th className={dashboardClass('dashboard-overview__tableAmount')}>Principal write-offs</th>
+              <th className={dashboardClass('dashboard-overview__tableAmount')}>Net profit after write-offs</th>
               <th className={dashboardClass('dashboard-overview__tableAmount')}>Payments</th>
               <th className={dashboardClass('dashboard-overview__tableActions')}>Actions</th>
             </tr>
@@ -128,7 +130,10 @@ export function DashboardMonthlyProfitTable({
                     {formatMinorCurrency(row.businessExpenseMinor ?? 0, currency)}
                   </td>
                   <td className={dashboardClass('dashboard-overview__tableAmount')}>
-                    {formatMinorCurrency(row.netProfitMinor ?? row.totalProfitMinor, currency)}
+                    {formatMinorCurrency(row.principalWriteOffLossMinor ?? 0, currency)}
+                  </td>
+                  <td className={dashboardClass('dashboard-overview__tableAmount')}>
+                    {formatMinorCurrency(row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor, currency)}
                   </td>
                   <td className={dashboardClass('dashboard-overview__tableAmount')}>
                     {row.paymentCount.toLocaleString('en-PH')}
@@ -207,8 +212,12 @@ export function DashboardMonthlyProfitTable({
                   <dd>{formatMinorCurrency(row.businessExpenseMinor ?? 0, currency)}</dd>
                 </div>
                 <div>
-                  <dt>Net profit</dt>
-                  <dd>{formatMinorCurrency(row.netProfitMinor ?? row.totalProfitMinor, currency)}</dd>
+                  <dt>Principal write-offs</dt>
+                  <dd>{formatMinorCurrency(row.principalWriteOffLossMinor ?? 0, currency)}</dd>
+                </div>
+                <div>
+                  <dt>Net profit after write-offs</dt>
+                  <dd>{formatMinorCurrency(row.netProfitAfterWriteOffMinor ?? row.netProfitMinor ?? row.totalProfitMinor, currency)}</dd>
                 </div>
                 <div>
                   <dt>Payments</dt>
@@ -276,7 +285,7 @@ export function DashboardMonthlyProfitDetailDialog({
       id="dashboard-monthly-profit-detail-dialog"
       open={selectedRow !== null}
       title={title}
-      description="Interest due follows schedule due dates. Realized profit follows posted payment dates."
+      description="Interest due follows schedule due dates. Realized profit follows payment dates, and principal write-offs follow adjustment dates."
       onClose={onClose}
       className={dashboardClass('dashboard-overview__cutoffDialog')}
     >
@@ -291,7 +300,8 @@ export function DashboardMonthlyProfitDetailDialog({
             <ProfitMetric label="Gross profit" value={formatMinorCurrency(summary.totalProfitMinor, currency)} meta="All recognized profit sources before expenses" />
             <ProfitMetric label="Reward expenses" value={formatMinorCurrency(summary.rewardExpenseMinor ?? 0, currency)} meta="Referral and bonus rewards paid from Treasury" />
             <ProfitMetric label="Business expenses" value={formatMinorCurrency(summary.businessExpenseMinor ?? 0, currency)} meta="Business costs paid from Treasury" />
-            <ProfitMetric label="Net profit" value={formatMinorCurrency(summary.netProfitMinor ?? summary.totalProfitMinor, currency)} meta="Realized profit less expenses" />
+            <ProfitMetric label="Principal write-offs" value={formatMinorCurrency(summary.principalWriteOffLossMinor ?? 0, currency)} meta="Posted principal reductions in this month" />
+            <ProfitMetric label="Net profit after write-offs" value={formatMinorCurrency(summary.netProfitAfterWriteOffMinor ?? summary.netProfitMinor ?? summary.totalProfitMinor, currency)} meta="Realized profit less reward expenses, business expenses and principal write-offs" />
             <ProfitMetric label="Payments" value={summary.paymentCount.toLocaleString('en-PH')} meta="Posted payment records" />
           </div>
         ) : null}
